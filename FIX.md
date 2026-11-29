@@ -147,13 +147,13 @@
   the Projects view so all three signs are fully visible beside the panel.
   - Check: screenshot at 1280, 1440 and 1920 widths; all sign text must be readable.
 
-- [ ] **F-07 Visible box behind hero text.**
+- [x] **F-07 Visible box behind hero text.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/components/three-portfolio.module.css`.
+  - Evaluation performed — Lint/build passed. Before: F-04 Home captures. After: `review/ranked/F-07/` at 1440×900 and 390×844. Sampled captured background pixels behind the hero copy with reduced motion and computed WCAG relative-luminance contrast.
+  - Result — The rectangular edge is gone. The minimum sampled text contrast was 7.85:1 desktop and 7.82:1 mobile.
+  - Notes — Soft radial scrim has no additional asset. Home overflow test passed.
 
   Remove the hard-edged dark rectangle, or replace
   it with a soft radial/linear gradient that keeps the text readable.
