@@ -19,3 +19,8 @@
 - The T200's torso, legs and fittings form a retired service machine alongside the Projects bay. The car's departure lane stays open. During review the poster case bloomed into a white rectangle, so the concrete barrier took its place.
 - The Blender bake reads the four original downloads from the repository's local `extra_glbs/` folder. The static export contains the reduced meshes with WebP textures and a local Draco decoder. Embedded source credits are recorded in `public/model-credits.md`.
 - Created an academic Environmental Management exam-answer PDF as a separate deliverable; preserved the website code and used the attached six-module notes as the primary source, with clearly identified official supplementary references for gaps and current-standard context.
+
+### Deployment
+
+- Netlify builds with `npm run build` and publishes the static export from `out/`, declared in `netlify.toml` so the repository overrides the UI build settings (which had been set to `npm run dev` and `.next`).
+- Because the site is a pure static export, the automatic Next.js runtime adapter is skipped (`NETLIFY_NEXT_PLUGIN_SKIP`) so Netlify uploads `out/` as plain static files with no adapter-generated redirects or functions.

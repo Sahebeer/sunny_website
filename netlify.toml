@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  # The site is a pure static export (output: "export"), so the Next.js
+  # server runtime adapter is not needed; Netlify serves `out/` directly.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
