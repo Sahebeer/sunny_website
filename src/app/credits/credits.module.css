@@ -1,0 +1,49 @@
+.page {
+  width: min(100% - 2rem, 44rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 6vw, 4rem);
+  color: var(--portfolio-ink);
+}
+
+.page h1 {
+  margin: 1rem 0;
+  font: 500 clamp(2.5rem, 6vw, 4rem) / 1 var(--font-display);
+}
+
+.page p {
+  margin: 0;
+  color: var(--portfolio-muted);
+  line-height: 1.5;
+}
+
+.page a {
+  text-underline-offset: 0.2em;
+}
+
+.page a:hover {
+  color: var(--portfolio-signal);
+}
+
+.back {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font: 0.8rem var(--font-mono);
+}
+
+.models {
+  margin: 1.5rem 0;
+  padding: 0;
+  border-bottom: 1px solid var(--portfolio-line);
+  list-style: none;
+}
+
+.models li {
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--portfolio-line);
+}
+
+.models h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+}

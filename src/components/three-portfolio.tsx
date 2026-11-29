@@ -393,6 +393,7 @@ export function ThreePortfolio() {
             <footer ref={gameSentinelRef} className={styles.serviceExit}>
               {gamePromptVisible && <span>{site.miniGame.prompt}</span>}
               {!gameOpen && <button type="button" className={styles.action} onClick={() => setGameOpen(true)}>{site.miniGame.openLabel}</button>}
+              <a className={styles.action} href="/credits/">{world.modelCreditsLabel}</a>
             </footer>
           </section>
           {gameOpen && <div ref={gameSectionRef} className={styles.gameMount}><RunnerGame onClose={() => setGameOpen(false)} /></div>}

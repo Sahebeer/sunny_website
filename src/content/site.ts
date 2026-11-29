@@ -76,6 +76,7 @@ export type WorldCopy = {
   aboutTitle: string;
   contactTitle: string;
   contactNote: string;
+  modelCreditsLabel: string;
   backLabel: string;
   closeLabel: string;
 };
@@ -145,6 +146,7 @@ export const site = {
     aboutTitle: "Operator notes",
     contactTitle: "Open channel",
     contactNote: "I’m open to internships and full-time roles in applied AI and machine learning.",
+    modelCreditsLabel: "3D credits",
     backLabel: "Back to the bay",
     closeLabel: "Close panel",
   } satisfies WorldCopy,
@@ -433,3 +435,36 @@ export const site = {
 } as const;
 
 export const featuredProject = site.projects.find((project) => project.featured) ?? site.projects[0];
+
+export const modelCredits = [
+  {
+    title: "Mig-23 UB",
+    author: "Tim Samedov",
+    source: "https://sketchfab.com/3d-models/mig-23-ub-dd4e5995803b4ba28929323f20a18b3d",
+    use: "Apron aircraft. Rescaled, simplified and exported as a static model.",
+  },
+  {
+    title: "Bus traveler",
+    author: "ArND",
+    source: "https://sketchfab.com/3d-models/bus-traveler-5fcf60ce47004065a0616de70962f52c",
+    use: "Camper and campsite. Rescaled, simplified and exported as a static model.",
+  },
+  {
+    title: "Japanese Traffic Assets",
+    author: "Erik Kinč",
+    source: "https://sketchfab.com/3d-models/japanese-traffic-assets-1a4833770ace4df6aecfdabb76e36d60",
+    use: "Vending machine and lane barrier. Extracted, rescaled and simplified.",
+  },
+  {
+    title: "T200 Dieselpunk Mech - Freebie",
+    author: "Valentin Winkelmann",
+    source: "https://sketchfab.com/3d-models/t200-dieselpunk-mech-freebie-a439a90d35274f94888f46a138f30615",
+    use: "Stationary service unit. Assembled from selected parts, rescaled and simplified.",
+  },
+  {
+    title: "FREE Sci-Fi Vehicle 007 - public domain (CC0)",
+    author: "Unity Fan youtube channel",
+    source: "https://sketchfab.com/3d-models/free-sci-fi-vehicle-007-public-domain-cc0-5368ffca3bf84b19988c291fade4f3a2",
+    use: "Parked prototype vehicle. Rescaled and positioned in the scene.",
+  },
+] as const;

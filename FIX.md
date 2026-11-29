@@ -296,17 +296,38 @@
 ### P4 — Assets and concept
 - [ ] **F-19 3D asset licenses.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — BLOCKED
+  - Files changed — `src/content/site.ts`, `src/components/three-portfolio.tsx`, `src/app/credits/`, `public/model-credits.md`, `FIX.md`
+  - Evaluation performed — Inspected GLB headers, git history and Blender recipes. Queried Sketchfab's public model API for all five titles. Lint, build with TypeScript and static export, and diff check passed. Verified footer link, five source links, license link and return to Contact at 1440×900 and 390×844.
+  - Result — The Contact footer opens a static 3D credits page for all five verified sources. Current car and station provenance is unresolved.
+  - Notes — Inventory and replacement flags below. Before and after screenshots in `review/ranked/F-19/`.
 
   List every 3D model in the repo, find its source and
   license (check filenames, metadata and any attribution files), and add a "3D credits"
   link in the footer for any CC-BY models. Flag in FIX.md any model with an unknown
   license, any that resembles a real branded vehicle (the car), and the jet with
   military markings, so I can decide whether to replace them.
+
+  #### GLB inventory
+
+  The eight tracked GLBs ship in the static export. The four ignored source downloads are present locally in `extra_glbs/`. Build output mirrors the public files.
+
+  | Model file | Source and creator | License and use |
+  | --- | --- | --- |
+  | `public/models/station.glb` | Source and creator of the current binary unverified. Replaced the procedural Blender export in `41182db`. | Unknown. The earlier `scripts/blender/build_assets.py` recipe cannot establish the current file's provenance. |
+  | `public/models/car.glb` | Source and creator of the current binary unverified. Replaced the procedural Blender export in `41182db`. | Unknown. Porsche 911 GT3 RS resemblance. Mesh and material names include `TwiXeR_992` and `underbody_gt3rs`. Also used in the mini-game. |
+  | `public/models/extra_glbs/free_sci-fi_vehicle_007_-_public_domain_cc0.glb` | [FREE Sci-Fi Vehicle 007](https://sketchfab.com/3d-models/free-sci-fi-vehicle-007-public-domain-cc0-5368ffca3bf84b19988c291fade4f3a2) by Unity Fan youtube channel | CC BY 4.0 in both embedded metadata and the Sketchfab API. The title says CC0. Credited under CC BY 4.0. |
+  | `extra_glbs/mig-23_ub.glb` | [Mig-23 UB](https://sketchfab.com/3d-models/mig-23-ub-dd4e5995803b4ba28929323f20a18b3d) by Tim Samedov | CC BY 4.0. Local source. |
+  | `public/models/forecourt/apron.glb` | Static Blender bake from `extra_glbs/mig-23_ub.glb` | CC BY 4.0 source. MiG-23 UB military aircraft with a red star on the tail, visible in the mobile Contact frame. |
+  | `extra_glbs/bus_traveler.glb` | [Bus traveler](https://sketchfab.com/3d-models/bus-traveler-5fcf60ce47004065a0616de70962f52c) by ArND | CC BY 4.0. Local source. |
+  | `public/models/forecourt/camper.glb` | Static Blender bake from `extra_glbs/bus_traveler.glb` | CC BY 4.0 source. Resembles a Volkswagen Type 2 camper. |
+  | `extra_glbs/japanese_traffic_assets.glb` | [Japanese Traffic Assets](https://sketchfab.com/3d-models/japanese-traffic-assets-1a4833770ace4df6aecfdabb76e36d60) by Erik Kinč | CC BY 4.0. Local source. |
+  | `public/models/forecourt/vend.glb` | Vending machine extracted from `extra_glbs/japanese_traffic_assets.glb` | CC BY 4.0 source. |
+  | `public/models/forecourt/lane-barrier.glb` | Concrete barrier extracted from `extra_glbs/japanese_traffic_assets.glb` | CC BY 4.0 source. |
+  | `extra_glbs/t200_dieselpunk_mech_-_freebie.glb` | [T200 Dieselpunk Mech - Freebie](https://sketchfab.com/3d-models/t200-dieselpunk-mech-freebie-a439a90d35274f94888f46a138f30615) by Valentin Winkelmann | CC BY 4.0. Local source. |
+  | `public/models/forecourt/service-unit.glb` | Torso, legs and fittings extracted from `extra_glbs/t200_dieselpunk_mech_-_freebie.glb` | CC BY 4.0 source. |
+
+  The derivative mapping comes from `scripts/blender/forecourt_props.py`. The original Sketchfab exports include `asset.extras` with author, source and license, corroborated by the public model API. The [CC BY 4.0 deed](https://creativecommons.org/licenses/by/4.0/) specifies credit, a license link and disclosure of changes.
 
 - [ ] **F-20 Scene and story (optional).**
 
@@ -322,5 +343,6 @@
 
 ## Blocked — needs Sahebjot
 
+- **F-19** — Provide the original source link, author and redistribution license or ownership confirmation for the car and station GLBs from `41182db`. Decide whether to replace the Porsche-like car, VW-like camper and military-marked MiG.
 - **F-01** — Provide the manifest or resolved symlink paths and hashes for the exact ConvNeXt training run, plus the matching PlantDoc evaluation image list or a new clean evaluation with documented disjoint splits.
 - None recorded yet.
