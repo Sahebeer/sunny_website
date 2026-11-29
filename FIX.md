@@ -185,13 +185,13 @@
   Reposition the panel or camera
   so the neon line doesn't run into the panel's edge.
 
-- [ ] **F-10 About page clips the VW bus.**
+- [x] **F-10 About page clips the VW bus.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/components/three-portfolio.tsx`.
+  - Evaluation performed — Lint/build passed. Compared `review/ranked/F-10/` before/after at 1440×900 and 390×844. Looked at the viewport left edge and the full car silhouette.
+  - Result — The VW camper is fully out of the About framing at both sizes; the car stays on the right on desktop.
+  - Notes — Only the About camera’s depth moved.
 
   Adjust the camera so the bus is either fully
   visible or fully out of frame.

@@ -230,7 +230,7 @@ function LightRig({ reducedMotion }: { reducedMotion: boolean }) {
 const cameraTargets: Record<Section, { position: [number, number, number]; lookAt: [number, number, number] }> = {
   home: { position: [-22, 4.7, 28], lookAt: [0, 2.8, 0] },
   projects: { position: [-15, 4.1, 18], lookAt: [0, 2.2, -0.8] },
-  about: { position: [-12.5, 2.4, 18], lookAt: [1.0, 0.9, 5.0] },
+  about: { position: [-12.5, 2.4, 15.5], lookAt: [1.0, 0.9, 5.0] },
   contact: { position: [14, 4.8, 29], lookAt: [-4.5, 2.1, -1.5] },
 };
 const compactContactCamera = {
