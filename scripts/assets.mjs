@@ -104,8 +104,10 @@ async function main() {
     "| --- | --- | --- | --- | --- |",
     ...manifest.map((item) => `| ${item.kind} | ${item.name} (${item.id}) | ${item.file} | [Poly Haven](${item.source}) | ${item.license} |`),
     "",
+    "See [model and decoder credits](public/model-credits.md) for the imported vehicles and forecourt props.",
+    "",
   ];
-  await writeFile(join(root, "CREDITS.md"), `${credits.join("\\n")}\\n`);
+  await writeFile(join(root, "CREDITS.md"), credits.join("\n"));
 
   const blender = process.env.BLENDER_BIN || "blender";
   await new Promise((resolve, reject) => {

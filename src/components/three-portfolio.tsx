@@ -245,6 +245,22 @@ function CameraRig({ view, reducedMotion, pointer }: { view: Section; reducedMot
   return null;
 }
 
+function Forecourt() {
+  const [jet, camper, machine, barrier, serviceUnit] = useGLTF(
+    ["apron", "camper", "vend", "lane-barrier", "service-unit"].map(name => `/models/forecourt/${name}.glb`),
+    "/draco/",
+  );
+  return (
+    <group position-y={-0.57} dispose={null}>
+      <primitive object={jet.scene} position={[17, 0, -8]} rotation-y={0.94} />
+      <primitive object={camper.scene} position={[-3.4, 0, -10.4]} rotation-y={0.35} scale={0.88} />
+      <primitive object={machine.scene} position={[5.45, 0, -1.15]} rotation-y={-1.72} />
+      <primitive object={barrier.scene} position={[8.8, 0, -3.4]} rotation-y={0.45} />
+      <primitive object={serviceUnit.scene} position={[-5.45, 0, -0.2]} rotation-y={-0.45} />
+    </group>
+  );
+}
+
 function Scene({ view, reducedMotion, pointer, onReady }: { view: Section; reducedMotion: boolean; pointer: MutableRefObject<{ x: number; y: number }>; onReady: () => void }) {
   const [showPrototype, setShowPrototype] = useState(view === "projects");
   useEffect(() => {
@@ -259,7 +275,7 @@ function Scene({ view, reducedMotion, pointer, onReady }: { view: Section; reduc
     const timer = window.setTimeout(() => setShowPrototype(false), reducedMotion ? 0 : 1600);
     return () => window.clearTimeout(timer);
   }, [reducedMotion, view]);
-  return <><Environment files="/assets/hdri-moonlit_golf.hdr" background={false} /><color attach="background" args={["#030708"]} /><fog attach="fog" args={["#071013", 10, 33]} /><CameraRig view={view} reducedMotion={reducedMotion} pointer={pointer} /><LightRig reducedMotion={reducedMotion} /><Model path="/models/station.glb" name="station" position={[0, -0.35, -1.5]} scale={0.82} /><Model path="/models/car.glb" name="car" position={[2.25, 0.12, 6]} rotation={[0, -0.38, 0]} scale={1.05} />{showPrototype && <ImportedAsset path="/models/extra_glbs/free_sci-fi_vehicle_007_-_public_domain_cc0.glb" targetSize={4.2} position={[-3.6, -0.32, 3.05]} rotation={[0, -Math.PI * 0.5, 0]} active={view === "projects"} reducedMotion={reducedMotion} />}<Ground /><Snow reducedMotion={reducedMotion} /><EffectComposer multisampling={0}><Bloom luminanceThreshold={0.8} mipmapBlur intensity={0.9} radius={0.62} /><Vignette eskil={false} offset={0.18} darkness={0.84} /><Noise premultiply opacity={0.1} /><ChromaticAberration offset={new THREE.Vector2(0.00045, 0.00045)} radialModulation modulationOffset={0.35} /></EffectComposer><Preload all /></>;
+  return <><Environment files="/assets/hdri-moonlit_golf.hdr" background={false} /><color attach="background" args={["#030708"]} /><fog attach="fog" args={["#071013", 12, 59]} /><CameraRig view={view} reducedMotion={reducedMotion} pointer={pointer} /><LightRig reducedMotion={reducedMotion} /><Model path="/models/station.glb" name="station" position={[0, -0.35, -1.5]} scale={0.82} /><Model path="/models/car.glb" name="car" position={[2.25, 0.12, 6]} rotation={[0, -0.38, 0]} scale={1.05} />{showPrototype && <ImportedAsset path="/models/extra_glbs/free_sci-fi_vehicle_007_-_public_domain_cc0.glb" targetSize={4.2} position={[-3.6, -0.32, 3.05]} rotation={[0, -Math.PI * 0.5, 0]} active={view === "projects"} reducedMotion={reducedMotion} />}<Suspense fallback={null}><Forecourt /></Suspense><Ground /><Snow reducedMotion={reducedMotion} /><EffectComposer multisampling={0}><Bloom luminanceThreshold={0.8} mipmapBlur intensity={0.9} radius={0.62} /><Vignette eskil={false} offset={0.18} darkness={0.84} /><Noise premultiply opacity={0.1} /><ChromaticAberration offset={new THREE.Vector2(0.00045, 0.00045)} radialModulation modulationOffset={0.35} /></EffectComposer><Preload all /></>;
 }
 
 function TerminalTrace() {

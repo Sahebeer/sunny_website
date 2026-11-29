@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
@@ -25,24 +25,26 @@ async function waitForServer(url) {
 async function main() {
   await mkdir(output, { recursive: true });
   const server = spawn(process.execPath, ["scripts/static-server.mjs", "--port", String(port)], { cwd: root, stdio: "inherit" });
+  let browser;
   try {
     await waitForServer(base);
-    const browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({ channel: "chromium", headless: true });
     for (const width of widths) {
-      const page = await browser.newPage({ viewport: { width, height: width <= 768 ? 844 : 900 }, deviceScaleFactor: 1 });
-      for (const view of ["home", "projects", "about", "contact"]) {
-        await page.goto(`${base}${view === "home" ? "" : `?view=${view}`}`, { waitUntil: "networkidle" });
-        const start = page.getByRole("button", { name: "Start", exact: true });
-        if (await start.count()) await start.click();
-        await page.waitForTimeout(8500);
+      for (const view of (process.env.REVIEW_VIEWS || "home,projects,about,contact").split(",")) {
+        const page = await browser.newPage({ viewport: { width, height: width <= 768 ? 844 : 900 }, deviceScaleFactor: 1 });
+        await page.goto(view === "home" ? base : `${base}?view=${view}`);
+        await page.getByRole("button", { name: "Start", exact: true }).click();
+        await page.getByRole("navigation", { name: "Primary navigation" }).waitFor();
+        await page.waitForLoadState("networkidle");
+        await page.waitForTimeout(2200);
         await page.screenshot({ path: join(output, `${view}-${width}.png`), fullPage: false });
+        await page.close();
       }
-      await page.close();
     }
-    await browser.close();
     const notes = join(output, "notes.md");
     if (!existsSync(notes)) await writeFile(notes, `# Review round ${round}\n\n- Lighting: pending critique.\n- Atmosphere: pending critique.\n- Materials: pending critique.\n- Composition: pending critique.\n- Typography/UI: pending critique.\n\nLargest gap to fix next: pending.\n`);
   } finally {
+    await browser?.close();
     server.kill("SIGTERM");
   }
 }
