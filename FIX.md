@@ -44,13 +44,13 @@
   next to it.
   - Check: grep the codebase for each number; it must appear only in the metrics file.
 
-- [ ] **F-03 README contradictions (AgriNexus repo).**
+- [x] **F-03 README contradictions (AgriNexus repo).**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `FIX.md` replacement README. AgriNexus exists as a scratch reference checkout outside the portfolio workspace.
+  - Evaluation performed — Checked AgriNexus `c17fa00`: `ml/disease/eval_report.json`, `apps/backend/app/core/gemini.py`, `apps/backend/app/api/weather.py`, `apps/backend/app/services/realdata/{agro_weather,soilgrids,sentinel2}.py`, `apps/backend/app/services/satellite_provider.py`, `INTEGRATION_REPORT.md`, and `docker-compose.yml`. Draft-only grep returned zero forbidden terms. Portfolio lint/build passed. Documentation-only, so no screenshot.
+  - Result — Corrected README is below. The resolver prefers `gemini-2.5-flash-lite` and can choose another model based on the actual key and configuration.
+  - Notes — The exact deployed resolver choice depends on the account. Google lists the secondary `gemini-2.5-flash` candidate as deprecated with rerouting scheduled for December 1, 2026. Review the candidate order and deployed configuration before then. [Official schedule](https://aistudio.google.com/docs/deprecations#gemini-2.5-flash-models).
 
   Update the README to match reality:
   ConvNeXt-Base (not "custom CNN"), the real class count (61), describe the weather/soil/
@@ -61,6 +61,45 @@
   If the AgriNexus repo is not in this workspace, write the full corrected README into
   `FIX.md` under F-03 for me to apply manually.
   - Check: grep the README for "custom CNN", "production-grade", "1.5-flash" → zero hits.
+
+
+  **Replacement README to apply in AgriNexus**
+
+  > # AgriNexus AI
+  >
+  > AgriNexus is a containerized prototype for crop image screening and field-aware agronomy. The Next.js dashboard calls a FastAPI backend, with PostgreSQL for stored data and PyTorch for inference.
+  >
+  > ## Crop image screening
+  >
+  > A MobileNetV3 foliage gate screens uploaded photos before ConvNeXt-Base classifies them. ConvNeXt-Base uses 61 classes, including an explicit background class that supports rejection. The evaluator records its results in `ml/disease/eval_report.json`, and the training runs are recorded in `colab_trained/epoch_log.csv`.
+  >
+  > The peak validation accuracy and macro-F1 occur in different epochs. PlantDoc field-image metrics come from the separately configured test directory; overlap with training images has not been verified, and classes that could not be mapped are excluded. The small non-leaf check uses a directory also configured as a training background source. Keep those caveats with the published results.
+  >
+  > ## Data sources
+  >
+  > | Feature | Source and limits |
+  > | --- | --- |
+  > | Weather | Open-Meteo forecasts and archive data. Field boundary centroid is preferred, with GPS or state centroid as fallbacks. The weather mock is labelled as demo. |
+  > | Soil | SoilGrids estimates sampled at the relevant coordinates. Missing estimates may return unavailable. Farmer-entered soil measurements are kept separate. |
+  > | Field vegetation | Sentinel-2 L2A imagery from Element84 Earth Search, with cloud and shadow masking. Real field statistics require a usable scene. The fallback is labelled demo. |
+  > | Demo layers | Barren-land overlays, synthetic zone and moisture layers when real zone results are unavailable, and seeded Sentinel-1 SAR and forecasts are demonstration data. |
+  >
+  > ## Agronomy advisor
+  >
+  > The Gemini resolver in `apps/backend/app/core/gemini.py` normally tries `gemini-2.5-flash-lite` first and selects the first model available to the configured key. `GEMINI_MODEL` can set an explicit preferred model. Verify the available model against the deployment account and Google’s current model schedule.
+  >
+  > ## Run locally
+  >
+  > 1. Install Docker with Docker Compose.
+  > 2. For live advisor access, set `GEMINI_API_KEY` in the backend’s local environment configuration. Keep credentials outside version control.
+  > 3. From the repository root, run `docker compose up --build`.
+  > 4. Open the dashboard at [localhost:3000](http://localhost:3000) and the API documentation at [localhost:8000/docs](http://localhost:8000/docs).
+  >
+  > Model training data and checkpoints must match the paths in `ml/disease/config.yaml`. The dataset contents are not included in the reference checkout. Use the documentation in `docs/` for training and evaluation.
+  >
+  > ## Scope
+  >
+  > This build is intended for local development and demonstration. Review the documented evaluation limits, credentials, data-source fallbacks, and operational assumptions before using the prototype outside local development.
 
 ### P1 — First impression
 - [ ] **F-04 Hero copy.**
