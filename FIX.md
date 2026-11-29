@@ -2,10 +2,47 @@
 
 ## Summary
 
-- DONE — None yet
-- BLOCKED — None yet
-- Final Lighthouse — Pending
-- Commits — Pending
+- **DONE (18/20)** — F-02 through F-18 and F-20. F-03 delivers the requested README draft in this file because AgriNexus is outside the workspace.
+- **BLOCKED (2/20)** — F-01 needs the exact training and evaluation image manifests or a clean split evaluation. F-19 needs source and license records for the current car and station. See [Blocked — needs Sahebjot](#blocked--needs-sahebjot).
+- **Backup** — `codex/portfolio-before-ranked-fixes` points to the pre-fix website checkpoint `85012fb`.
+- **Final verification** — Lint, static build with TypeScript, and Playwright review passed. The final screenshot round covers Home, Projects, About and Contact at 375, 768, 1280, 1366 and 1920 widths.
+
+### Final Lighthouse
+
+Lighthouse 13.6.0 on the initial `/lab/` navigation. Scene loading after Start was checked separately in Playwright.
+
+| Mode | Performance | Accessibility | Best Practices | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop | 100 | 100 | 96 | 100 |
+| Mobile | 100 | 100 | 96 | 100 |
+
+Both runs logged a missing `favicon.ico` under Best Practices. Reports are in `review/ranked/final/`.
+
+<details>
+<summary>Ranked fix commits</summary>
+
+- `7810875` fix(F-01): disclose unverified PlantDoc split
+- `7eec39e` fix(F-02): source AgriNexus measurements once
+- `034e059` fix(F-03): draft sourced AgriNexus README replacement
+- `ddf8a55` fix(F-04): scope the homepage introduction
+- `87df743` fix(F-05): keep project drawers below the navbar
+- `da1f2b7` fix(F-06): uncover the three project signs
+- `6c27915` fix(F-07): soften the hero text backdrop
+- `8c9c788` fix(F-08): ground the Contact framing
+- `527767e` fix(F-09): separate Contact panel from canopy light
+- `07fbbd7` fix(F-10): frame the camper out of About
+- `fcf5e40` fix(F-11): increase contrast on small field labels
+- `43ce2fa` fix(F-12): defer the 3D scene and add a mobile still
+- `7b20fcb` fix(F-13): balance About and raise Contact
+- `15f47d4` fix(F-14): use the approved Kora selection wording
+- `407ae3a` fix(F-15): update the Projects subtitle
+- `24b2637` fix(F-16): show recorded AgriNexus project period
+- `b1219ad` fix(F-17): simplify mini-game entry copy
+- `0a38bff` fix(F-18): move AWS training under Certifications
+- `0f3c7a6` fix(F-19): credit forecourt models and flag unknown sources
+- `fix(F-20): document scene story options`
+
+</details>
 
 ### P0 — Credibility
 - [ ] **F-01 Data leakage check.**
@@ -329,20 +366,23 @@
 
   The derivative mapping comes from `scripts/blender/forecourt_props.py`. The original Sketchfab exports include `asset.extras` with author, source and license, corroborated by the public model API. The [CC BY 4.0 deed](https://creativecommons.org/licenses/by/4.0/) specifies credit, a license link and disclosure of changes.
 
-- [ ] **F-20 Scene and story (optional).**
+- [x] **F-20 Scene and story (optional).**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `FIX.md`, `DECISIONS.md`
+  - Evaluation performed — Checked each idea against an existing project and scene location. Final lint, build with TypeScript and static export, and diff check passed. Ran `npm run review` at 375, 768, 1280, 1366 and 1920 widths and compared the captures with the hero reference.
+  - Result — Three documented concepts cover AgriNexus sample screening, EcoSnap duplicate verification and the Kora selection result.
+  - Notes — Documentation-only item. Final scene captures and comparison notes are in `review/round-25/`.
 
   Do not change the scene. Instead, write 2–3
   concrete ideas in FIX.md for tying the 3D scene to my projects (e.g. signs that open
   project drawers, a small agriculture-related element). I'll pick one later.
 
+  1. **AgriNexus sample tray.** Put two labeled images on the P-01 workbench, one leaf and one non-leaf. Selecting a sample opens the current project drawer at a short walkthrough of the leaf filter and disease classifier. Use documented sample outputs when available.
+  2. **EcoSnap intake check.** Use the service counter as the drop point for two preset photos. Submitting a preset twice shows how duplicate-image verification affects the points decision. Label the example as a demo and link to the implementation in the EcoSnap drawer.
+  3. **Kora selection notice.** Add a printed selection notice by the P-03 sign. Selecting it opens the existing Kora drawer at the campus round result and repository link. Use the organizer's selection notice if available.
+
 ## Blocked — needs Sahebjot
 
 - **F-19** — Provide the original source link, author and redistribution license or ownership confirmation for the car and station GLBs from `41182db`. Decide whether to replace the Porsche-like car, VW-like camper and military-marked MiG.
 - **F-01** — Provide the manifest or resolved symlink paths and hashes for the exact ConvNeXt training run, plus the matching PlantDoc evaluation image list or a new clean evaluation with documented disjoint splits.
-- None recorded yet.
