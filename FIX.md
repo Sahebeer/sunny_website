@@ -120,13 +120,13 @@
   and replace the "Portfolio Website" header label with "Sahebjot Singh".
   - Check: screenshot at both sizes; the hero must not wrap awkwardly on mobile.
 
-- [ ] **F-05 AgriNexus drawer overlaps the navbar.**
+- [x] **F-05 AgriNexus drawer overlaps the navbar.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/components/three-portfolio.module.css`.
+  - Evaluation performed — Lint/build passed. Inspected drawer pairs in `review/ranked/F-05/` for AgriNexus, EcoSnap, and Kora at 1440×900 and 390×844. Browser asserted both dialog and backdrop start below the header and verified Tab, Shift+Tab, Enter, and Escape.
+  - Result — The full header remains visible above every modal. The native dialog keeps keyboard focus inside the open drawer.
+  - Notes — Used a shared responsive header height for the header, dialog, and backdrop.
 
   Start the drawer below the header, or
   give it a solid full-height background with a higher z-index, so nothing in the header
