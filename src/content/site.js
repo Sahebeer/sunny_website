@@ -47,9 +47,9 @@ export const site = {
     },
     evidence: {
       label: 'STRONGEST EVIDENCE',
-      title: 'AgriNexus: 97.65% validation accuracy, 42.86% on an external benchmark, limits disclosed',
+      title: 'AgriNexus: 97.65% validation accuracy, 42.86% on PlantDoc field images',
       detail:
-        '60-class ConvNeXt + MobileNetV3 dual-gate plant disease classifier; both in-distribution peak and external domain-shift numbers reported side by side.',
+        'ConvNeXt and MobileNetV3 plant disease pipeline. Overlap between the training images and the PlantDoc field-image evaluation is unverified.',
     },
   },
 
@@ -113,13 +113,13 @@ export const site = {
 
   buildLog: [
     {
-      id: 'val-vs-external',
+      id: 'val-vs-plantdoc',
       tag: 'Flaw',
       status: 'Still investigating',
-      title: 'Why validation numbers can mislead (97.65% validation vs 42.86% external)',
+      title: 'Why validation numbers can mislead',
       project: 'AgriNexus',
       summary:
-        'A model reaching 97.65% peak validation accuracy (88.62% macro-F1 across 61 in-distribution classes) dropped to 42.86% accuracy (14.84% macro-F1) on an external unaligned PlantDoc benchmark. High validation scores reflect dataset similarity rather than field readiness when lighting, backgrounds, and unmapped categories shift.',
+        'The reported PlantDoc field-image scores were lower than the validation scores. Some evaluation classes did not map to the model taxonomy, and overlap with training is unverified.',
     },
     {
       id: 'efficientnet-to-convnext',

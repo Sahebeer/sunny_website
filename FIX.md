@@ -1,0 +1,287 @@
+# Ranked portfolio fixes
+
+## Summary
+
+- DONE — None yet
+- BLOCKED — None yet
+- Final Lighthouse — Pending
+- Commits — Pending
+
+### P0 — Credibility
+- [ ] **F-01 Data leakage check.**
+
+  - Status — BLOCKED
+  - Files changed — `src/content/site.ts`, `src/content/site.js`, `src/content/projects/agrinexus.js`, `FIX.md`.
+  - Evaluation performed — Inspected AgriNexus `c17fa00`: `ml/disease/train.py`, `ml/disease/dataset.py`, `ml/disease/config.yaml`, `.gitignore`, and `ml/disease/eval_report.json`. Lint and build (includes TypeScript) passed. Grep of `src` leaves only an unrelated API quota use of “external”. Playwright baseline Home/Projects captures are in `review/round-24/`; post-change Home/drawer captures and assertions are in `review/ranked/F-01/` at 1440×900 and 390×844.
+  - Result — The report records `leaf_dataset/PlantDoc-Dataset-master/test/`. Training reads `leaf_dataset/unified/train`; `leaf_dataset/` is ignored, with no image-level manifest to compare. Overlap is unknown. The live site and legacy source now say PlantDoc field-image evaluation and disclose the unverified split.
+  - Notes — Neither folder naming nor the report label proves independence. Tracked older standalone exports in `dist/` and `bendeshah_road_tests/` are archival copies outside the live Next app. The score and class-mapping limitation remain visible.
+
+  The site says ConvNeXt-Base was trained on PlantVillage
+  and PlantDoc, but also reports "external PlantDoc accuracy." Find the training and
+  evaluation code and data splits. Determine whether the PlantDoc test images were held
+  out from training.
+  - If held out: relabel it everywhere as "held-out PlantDoc test set (field images)" and
+  add one sentence explaining the split.
+  - If not held out: mark BLOCKED, explain the problem in FIX.md, and remove the word
+  "external" from the site until I re-run a clean evaluation.
+  - Check: grep the site for "external" and confirm every use is accurate.
+
+- [ ] **F-02 Single source of truth for metrics.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Create one data file (e.g.
+  `lib/metrics.ts`) holding the AgriNexus metrics, each with its source path:
+  validation accuracy (97.65%), validation macro-F1 (88.62%, 61 classes), field-image
+  accuracy (42.86%), field-image macro-F1 (14.84%), non-leaf rejection (9/9, small
+  test). Verify each number against the artifacts first. Make Home, the Projects card,
+  the 3D sign, the AgriNexus drawer and the terminal `git stats` command all read from
+  this file. Wherever validation accuracy is shown, show the field-image result
+  next to it.
+  - Check: grep the codebase for each number; it must appear only in the metrics file.
+
+- [ ] **F-03 README contradictions (AgriNexus repo).**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Update the README to match reality:
+  ConvNeXt-Base (not "custom CNN"), the real class count (61), describe the weather/soil/
+  NDVI integration accurately (state clearly what is live and what is simulated — verify
+  in code), replace "production-grade" with "containerized prototype", and REMOVE all
+  references to `gemini-1.5-flash`. Check the code for which Gemini model is actually
+  called; if it is a retired model, note this in FIX.md as BLOCKED for me to update.
+  If the AgriNexus repo is not in this workspace, write the full corrected README into
+  `FIX.md` under F-03 for me to apply manually.
+  - Check: grep the README for "custom CNN", "production-grade", "1.5-flash" → zero hits.
+
+### P1 — First impression
+- [ ] **F-04 Hero copy.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Replace the tentative hero text with:
+  "I'm a final-year IT student building applied ML systems. I built a crop diagnosis
+  tool that rejects non-leaf photos and tested it on real field images, not just its
+  validation set."
+  Only keep the "tested on real field images" part if F-01 confirmed the test set was
+  held out; otherwise drop that clause. Also replace the "IT Fresher" eyebrow with
+  "Final-year IT · Applied ML" in the existing orange or gray (remove the yellow-green),
+  and replace the "Portfolio Website" header label with "Sahebjot Singh".
+  - Check: screenshot at both sizes; the hero must not wrap awkwardly on mobile.
+
+- [ ] **F-05 AgriNexus drawer overlaps the navbar.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Start the drawer below the header, or
+  give it a solid full-height background with a higher z-index, so nothing in the header
+  shows through. Apply the same fix to the EcoSnap and Kora drawers.
+  - Check: open each drawer at both sizes; the header must be fully visible or fully
+  covered, never partly overlapped. The close button must work and be keyboard-
+  reachable (Tab + Enter/Escape).
+
+- [ ] **F-06 Projects panel clips the P-01 3D sign.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Adjust the camera or sign positions on
+  the Projects view so all three signs are fully visible beside the panel.
+  - Check: screenshot at 1280, 1440 and 1920 widths; all sign text must be readable.
+
+- [ ] **F-07 Visible box behind hero text.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Remove the hard-edged dark rectangle, or replace
+  it with a soft radial/linear gradient that keeps the text readable.
+  - Check: screenshot; no visible edges, and text contrast stays ≥ 4.5:1.
+
+### P2 — Visual bugs and accessibility
+- [ ] **F-08 Contact scene glitches.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Fix the VW bus appearing on top of the canopy roof,
+  the floating barrier, and the robot and vending machine cut off at the bottom. Adjust
+  the camera position or target for the Contact view.
+  - Check: screenshots at both sizes; every object sits on the ground and is either
+  fully in frame or deliberately out of frame.
+
+- [ ] **F-09 Contact panel collides with the neon canopy.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Reposition the panel or camera
+  so the neon line doesn't run into the panel's edge.
+
+- [ ] **F-10 About page clips the VW bus.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Adjust the camera so the bus is either fully
+  visible or fully out of frame.
+
+- [ ] **F-11 Low-contrast text.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Raise the contrast of small gray monospace text
+  ("Simulated shell", "Reached the service exit?", field labels such as Role/Period/
+  Status/Email) to at least WCAG AA (4.5:1).
+  - Check: run axe or Lighthouse accessibility; zero contrast failures. Record the score.
+
+- [ ] **F-12 Mobile performance.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Add a static image fallback for the 3D scene on small
+  screens and low-power devices, respect `prefers-reduced-motion`, and lazy-load the 3D
+  assets after first paint. Make the terminal usable on mobile with tappable command
+  chips (stats, projects, whoami).
+  - Check: Lighthouse mobile run before and after; record Performance, LCP and TBT in
+  FIX.md. Target Performance ≥ 70.
+
+- [ ] **F-13 Unbalanced layouts.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  On Contact, move the panel up to reduce the empty space
+  above it. On About, balance the right half (adjust the camera so the scene fills it
+  better).
+
+### P3 — Copy polish
+- [ ] **F-14 Kora wording.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  On both the Projects card and the About page, use:
+  "One of 45 teams (of 84) selected in KJSIT's SIH 2026 internal round."
+
+- [ ] **F-15 Projects subtitle.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Replace it with:
+  "Applied ML projects in crop disease detection, waste verification and life cycle
+  assessment."
+
+- [ ] **F-16 AgriNexus period.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Replace "2026" with a month range. Look for real dates in
+  git history or project docs; if you can't verify them, mark BLOCKED and ask me.
+
+- [ ] **F-17 Mini-game label.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Replace "Reached the service exit? / Play lane run" with
+  "Bonus: play a quick mini-game" and a button labelled "Play".
+
+- [ ] **F-18 AWS item.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Move the AWS training entry to the bottom of the About page under a
+  smaller "Certifications" heading.
+
+### P4 — Assets and concept
+- [ ] **F-19 3D asset licenses.**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  List every 3D model in the repo, find its source and
+  license (check filenames, metadata and any attribution files), and add a "3D credits"
+  link in the footer for any CC-BY models. Flag in FIX.md any model with an unknown
+  license, any that resembles a real branded vehicle (the car), and the jet with
+  military markings, so I can decide whether to replace them.
+
+- [ ] **F-20 Scene and story (optional).**
+
+  - Status — TODO
+  - Files changed — Pending
+  - Evaluation performed — Pending
+  - Result — Pending
+  - Notes — Pending
+
+  Do not change the scene. Instead, write 2–3
+  concrete ideas in FIX.md for tying the 3D scene to my projects (e.g. signs that open
+  project drawers, a small agriculture-related element). I'll pick one later.
+
+## Blocked — needs Sahebjot
+
+- **F-01** — Provide the manifest or resolved symlink paths and hashes for the exact ConvNeXt training run, plus the matching PlantDoc evaluation image list or a new clean evaluation with documented disjoint splits.
+- None recorded yet.

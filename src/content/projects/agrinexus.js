@@ -9,7 +9,7 @@ export const agrinexus = {
   status: 'CHECKED',
   oneLiner: 'ConvNeXt plant disease classifier with a reject-non-leaf gate.',
   evidenceLine:
-    '97.65% peak validation accuracy (88.62% macro-F1, 61-class); 42.86% on an external unaligned PlantDoc benchmark; rejected 9/9 non-leaf test images (N=9).',
+    '97.65% peak validation accuracy (88.62% peak macro-F1 across 61 classes), 42.86% on PlantDoc field images, and 9/9 non-leaf test images rejected. PlantDoc training overlap is unverified.',
   problem:
     'Classifiers trained on lab photos fail on real field photos and confidently misclassify non-leaf images.',
   underTheHood: [
@@ -71,18 +71,18 @@ export const agrinexus = {
       context: 'Evaluated on a 330-sample held-out test set',
     },
     {
-      metric: 'External Unaligned PlantDoc Benchmark',
+      metric: 'PlantDoc Field-Image Evaluation',
       value: '42.86% acc / 14.84% macro-F1',
-      context: 'Out-of-domain external benchmark with domain shift and unmapped categories',
+      context: 'Unmapped categories were excluded. Training overlap is unverified.',
     },
   ],
   dynoVsRoad: {
     dynoLabel: 'Dyno Number (In-Distribution Validation)',
     dynoValue: 97.65,
-    roadLabel: 'Real-Road Number (External Unaligned Benchmark)',
+    roadLabel: 'PlantDoc Field-Image Evaluation',
     roadValue: 42.86,
     disclaimer:
-      'These two numbers are NOT equivalent: 97.65% is peak in-distribution validation accuracy across 61 classes, while 42.86% (14.84% macro-F1) is on an external unaligned PlantDoc benchmark with domain shift and unmapped categories.',
+      'The validation and PlantDoc field-image evaluations used different class coverage. Training overlap with the PlantDoc images is unverified.',
   },
   scrutineeringDemo: {
     notice: 'Illustration of the gate logic with preset examples. No model runs on this page.',
@@ -120,12 +120,12 @@ export const agrinexus = {
     ],
   },
   knownLimits: [
-    '42.86% accuracy / 14.84% macro-F1 on an external unaligned PlantDoc benchmark (domain shift, unmapped categories).',
+    '42.86% accuracy / 14.84% macro-F1 on PlantDoc field images. Training overlap is unverified.',
     'Mandi prices are a static seeded catalog rather than a live commodity feed.',
     'Sub-field zones, barren-land segmentation, and Sentinel-1 SAR forecasting are synthetic demo layers explicitly labelled "[demo layer]".',
     'Runs locally/containerized via Docker Compose; not deployed at production scale.',
   ],
   whatsNext:
-    'Expand external field-photo calibration, map unaligned PlantDoc taxonomy classes, and test non-leaf rejection on a larger out-of-distribution image set beyond N=9.',
+    'Verify the PlantDoc split, map unaligned taxonomy classes, and test non-leaf rejection on a larger image set.',
 };
 
