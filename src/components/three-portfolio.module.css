@@ -174,8 +174,8 @@
 .projectList a:hover strong, .projectList a:focus-visible strong { color: var(--signal); }
 .projectScreen { display: block; width: 8rem; padding: 0.55rem; border: 1px solid var(--line); border-top: 2px solid var(--signal); background: var(--portfolio-panel); color: var(--ink); cursor: pointer; text-align: left; text-decoration: none; }
 .projectScreen:hover { color: var(--signal); }
-.projectScreen strong { display: block; margin: 0.25rem 0; font: 600 0.9rem var(--font-space-grotesk); }
-.projectScreen span, .projectScreen small { display: block; color: var(--muted); font-size: 0.64rem; }
+.projectScreen strong { display: block; margin: 0.25rem 0; font: 600 1rem var(--font-space-grotesk); }
+.projectScreen span, .projectScreen small { display: block; color: var(--muted); font-size: 0.72rem; }
 
 .contactStation { gap: 1.2rem; }
 .serviceExit { display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem 0.85rem; }
@@ -211,7 +211,7 @@
   .identity { max-width: 33rem; }
 }
 
-@media (841px <= width <= 1450px) {
+@media (841px <= width < 1820px) {
   .projectsStation .contentPlate { width: min(100%, 28rem); justify-self: end; }
 }
 

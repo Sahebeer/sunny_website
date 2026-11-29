@@ -135,13 +135,13 @@
   covered, never partly overlapped. The close button must work and be keyboard-
   reachable (Tab + Enter/Escape).
 
-- [ ] **F-06 Projects panel clips the P-01 3D sign.**
+- [x] **F-06 Projects panel clips the P-01 3D sign.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/components/three-portfolio.module.css`.
+  - Evaluation performed — Lint/build passed. Playwright took before/after shots in `review/ranked/F-06/` at 1280×900, 1440×900, 1536×864, 1920×900, and 390×844. At desktop widths each sign was fully within the viewport, clear of the project list, and pointer-reachable.
+  - Result — At 1536×864 the previous left panel hid P-01. It now sits to the right there. The three sign labels are larger.
+  - Notes — On mobile the equivalent project links remain in the HTML list.
 
   Adjust the camera or sign positions on
   the Projects view so all three signs are fully visible beside the panel.
