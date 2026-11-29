@@ -70,7 +70,7 @@
 }
 .profileLabel {
   margin: 0 0 0.75rem;
-  color: var(--portfolio-acid);
+  color: var(--signal);
   font: 600 0.78rem var(--font-mono);
   letter-spacing: 0.06em;
 }

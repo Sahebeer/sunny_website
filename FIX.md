@@ -102,13 +102,13 @@
   > This build is intended for local development and demonstration. Review the documented evaluation limits, credentials, data-source fallbacks, and operational assumptions before using the prototype outside local development.
 
 ### P1 — First impression
-- [ ] **F-04 Hero copy.**
+- [x] **F-04 Hero copy.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/content/site.ts`, `src/components/three-portfolio.module.css`, `src/styles/tokens.css`.
+  - Evaluation performed — Lint/build passed. Compared F-02 Home captures with `review/ranked/F-04/after-home-{1440x900,390x844}.png`. Browser verified name, eyebrow, exact scoped text, and no overflow.
+  - Result — Mobile copy wraps to three readable lines. Header reads Sahebjot Singh, and the eyebrow uses the existing orange.
+  - Notes — Field-test sentence omitted because F-01 cannot establish a held-out split.
 
   Replace the tentative hero text with:
   "I'm a final-year IT student building applied ML systems. I built a crop diagnosis

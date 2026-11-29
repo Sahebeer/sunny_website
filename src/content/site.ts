@@ -109,7 +109,7 @@ export const site = {
   },
   navigation: {
     mark: "Sahebjot",
-    headerTitle: "Portfolio Website",
+    headerTitle: "Sahebjot Singh",
     labLabel: "Direction lab",
     labIntro: "Three studies for one portfolio",
     scrollHint: "Scroll to compare",
@@ -167,11 +167,11 @@ export const site = {
   } satisfies MiniGameCopy,
   profile: {
     name: "Sahebjot",
-    heroLabel: "IT Fresher",
+    heroLabel: "Final-year IT · Applied ML",
     fullName: "Sahebjot Singh Bandeshah",
     role: "Applied AI & machine learning",
     location: "Mumbai, India",
-    statement: "I’m a final-year IT student interested in applied AI. I’d like to get better at building and evaluating ML models.",
+    statement: "I'm a final-year IT student building applied ML systems. I built a crop diagnosis tool that rejects non-leaf photos.",
     availability: "Open to internships and full-time roles",
     email: "sahebjot.b@gmail.com",
     github: "https://github.com/Sahebeer",
