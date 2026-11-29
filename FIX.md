@@ -282,13 +282,13 @@
   Replace "Reached the service exit? / Play lane run" with
   "Bonus: play a quick mini-game" and a button labelled "Play".
 
-- [ ] **F-18 AWS item.**
+- [x] **F-18 AWS item.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/content/site.ts`, `src/components/three-portfolio.tsx`, `src/components/three-portfolio.module.css`, `FIX.md`
+  - Evaluation performed — Lint, build with TypeScript and static export, and diff check passed. Captured the About section and scrolled to AWS on both viewports. Checked heading sizes and document order.
+  - Result — AWS training is the final entry in About under a smaller Certifications heading.
+  - Notes — The entry still distinguishes the earned badge from re/Start in progress. Screenshots in `review/ranked/F-18/`.
 
   Move the AWS training entry to the bottom of the About page under a
   smaller "Certifications" heading.

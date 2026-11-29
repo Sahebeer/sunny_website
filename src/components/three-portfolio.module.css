@@ -163,6 +163,7 @@
   line-height: 0.95;
 }
 .contentPlate h3, .panel h3 { margin: 1.2rem 0 0.35rem; color: var(--ink); font: 600 1rem var(--font-space-grotesk); }
+.contentPlate .certificationsTitle { font-size: 0.875rem; }
 .contentPlate p, .panel p, .panel li { margin: 0 0 0.65rem; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
 .contentPlate p strong, .achievements strong { color: var(--ink); }
 .contentPlate a:not(.action) { text-decoration-thickness: 1px; text-underline-offset: 0.25em; }

@@ -210,11 +210,11 @@ export const site = {
         link: koraRepository,
         linkLabel: "Kora repository",
       },
-      {
-        title: "AWS training",
-        detail: "AWS Introduction to Generative AI badge earned. AWS re/Start in progress.",
-      },
     ],
+    training: {
+      title: "AWS training",
+      detail: "AWS Introduction to Generative AI badge earned. AWS re/Start in progress.",
+    },
   },
   projects: [
     {

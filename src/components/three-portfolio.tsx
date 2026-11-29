@@ -48,7 +48,7 @@ function AboutContent() {
       <dl className={styles.specRows}>
         {about.skills.map(({ label, tools }) => <div key={label}><dt>{label}</dt><dd>{tools}</dd></div>)}
       </dl>
-      <h3>Achievements &amp; training</h3>
+      <h3>Achievements</h3>
       <ul className={styles.achievements}>
         {about.achievements.map((achievement) => (
           <li key={achievement.title}>
@@ -58,6 +58,8 @@ function AboutContent() {
           </li>
         ))}
       </ul>
+      <h3 className={styles.certificationsTitle}>Certifications</h3>
+      <p><strong>{about.training.title}</strong><br />{about.training.detail}</p>
     </div>
   );
 }
