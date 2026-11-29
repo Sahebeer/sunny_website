@@ -222,7 +222,7 @@ export const site = {
       code: "P-01",
       title: "AgriNexus",
       summary: "An AI crop intelligence platform that screens out non-leaf images before returning a disease prediction.",
-      year: "2026",
+      year: "Jul–Oct 2026",
       role: "ML pipeline and backend · team of two",
       status: "Containerized prototype",
       stack: ["PyTorch", "FastAPI", "Next.js", "PostgreSQL", "Docker Compose"],

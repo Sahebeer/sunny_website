@@ -260,13 +260,13 @@
   "Applied ML projects in crop disease detection, waste verification and life cycle
   assessment."
 
-- [ ] **F-16 AgriNexus period.**
+- [x] **F-16 AgriNexus period.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/content/site.ts`, `FIX.md`
+  - Evaluation performed — Checked the first and latest dated commits in the AgriNexus repository. Lint, build with TypeScript and static export, and diff check passed. Verified the project drawer at 1440×900 and 390×844.
+  - Result — The Period row reads `Jul–Oct 2026` on both sizes.
+  - Notes — The range describes recorded repository activity, from `bcce9830` (July 11) through `c17fa00b` (October 19). Screenshots in `review/ranked/F-16/`.
 
   Replace "2026" with a month range. Look for real dates in
   git history or project docs; if you can't verify them, mark BLOCKED and ask me.
