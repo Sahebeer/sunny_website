@@ -1,4 +1,11 @@
 :root {
+  --portfolio-ground: #030708;
+  --portfolio-panel: #0b1516;
+  --portfolio-ink: #ecf4f3;
+  --portfolio-muted: #adc2c3;
+  --portfolio-line: #394e50;
+  --portfolio-signal: #ff7955;
+  --portfolio-acid: #c8f34a;
   --font-sans: var(--font-dm-sans), "Helvetica Neue", sans-serif;
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-mono: var(--font-ibm-mono), "SFMono-Regular", Consolas, monospace;

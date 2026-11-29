@@ -53,12 +53,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${bodyFont.variable} ${editorialFont.variable} ${detailFont.variable} ${atelierFont.variable} ${telemetryFont.variable}`}
-      >
-        {children}
-      </body>
+    <html
+      lang="en"
+      className={`${bodyFont.variable} ${editorialFont.variable} ${detailFont.variable} ${atelierFont.variable} ${telemetryFont.variable}`}
+    >
+      <body>{children}</body>
     </html>
   );
 }

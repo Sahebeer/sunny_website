@@ -11,6 +11,11 @@ export type Project = {
   featured: boolean;
   cover: string;
   coverAlt: string;
+  repository: string;
+  problem?: string;
+  contributions: string[];
+  evidence: string;
+  limits?: string;
 };
 
 export type Direction = {
@@ -56,13 +61,11 @@ export type EntryConsole = {
 };
 
 export type WorldCopy = {
-  bootKicker: string;
   bootTitle: string;
   bootBody: string;
   bootAction: string;
   sceneLabel: string;
   sceneStatus: string;
-  sceneHint: string;
   nav: { home: string; projects: string; about: string; contact: string };
   projectsTitle: string;
   projectsNote: string;
@@ -71,8 +74,6 @@ export type WorldCopy = {
   contactNote: string;
   backLabel: string;
   closeLabel: string;
-  specLabels: { stack: string; role: string; email: string; social: string; resume: string };
-  palettes: Array<{ id: "signal" | "paper" | "acid"; label: string; note: string }>;
 };
 
 export type MiniGameCopy = {
@@ -97,13 +98,16 @@ export type MiniGameCopy = {
   rightLabel: string;
 };
 
+const koraRepository = "https://github.com/Sahebeer/Kora-Hackathon-KJSIT";
+
 export const site = {
   metadata: {
-    title: "Sunny — Interactive Portfolio",
-    description: "An interactive portfolio for an IT fresher, built as a spatial workbench.",
+    title: "Sahebjot Singh Bandeshah | Applied AI & ML",
+    description: "Sahebjot Singh Bandeshah builds applied AI and machine learning systems. Explore AgriNexus, EcoSnap, and Kora.",
   },
   navigation: {
-    mark: "SJ / 01",
+    mark: "Sahebjot",
+    headerTitle: "Portfolio Website",
     labLabel: "Direction lab",
     labIntro: "Three studies for one portfolio",
     scrollHint: "Scroll to compare",
@@ -124,27 +128,19 @@ export const site = {
     footnote: "The game layer is only the way in. The work stays visible.",
   } satisfies EntryConsole,
   world: {
-    bootKicker: "Sunny / interactive portfolio",
-    bootTitle: "Start the workbench",
-    bootBody: "A spatial index of projects, process, and the person behind them.",
+    bootTitle: "Sahebjot",
+    bootBody: "Explore my work in computer vision and the systems that put models to use.",
     bootAction: "Start",
     sceneLabel: "Nocturne service bay / 001",
     sceneStatus: "Scene online",
-    sceneHint: "Select a project to bring it forward.",
     nav: { home: "Home", projects: "Projects", about: "About", contact: "Contact" },
     projectsTitle: "Project bay",
-    projectsNote: "Select a model on the wall to inspect its build.",
+    projectsNote: "Computer vision for agriculture and waste verification, plus a life cycle assessment project.",
     aboutTitle: "Operator notes",
     contactTitle: "Open channel",
-    contactNote: "Available for a first role where useful software matters.",
+    contactNote: "I’m open to internships and full-time roles in applied AI and machine learning.",
     backLabel: "Back to the bay",
     closeLabel: "Close panel",
-    specLabels: { stack: "Stack", role: "Role", email: "Email", social: "Social", resume: "Resume" },
-    palettes: [
-      { id: "signal", label: "01 / Signal", note: "The current black, cyan, and orange telemetry palette." },
-      { id: "paper", label: "02 / Paper", note: "Warm stock and clay red for a quieter editorial read." },
-      { id: "acid", label: "03 / Acid", note: "A bolder chartreuse signal for a more technical, experimental edge." },
-    ],
   } satisfies WorldCopy,
   miniGame: {
     modelPath: "/models/car.glb",
@@ -168,103 +164,160 @@ export const site = {
     rightLabel: "Move right",
   } satisfies MiniGameCopy,
   profile: {
-    // DEMO / TODO(owner): Replace the Phase 1 placeholders with real profile data.
-    name: "[Your Name]",
-    role: "IT fresher / [Role]",
-    location: "[City, India]",
-    statement: "[One honest sentence about what you like building.]",
-    availability: "Open to roles from [month]",
-    email: "[email]",
-    socials: ["GitHub", "LinkedIn"],
-    resumeUrl: "#resume",
-  },
-  // DEMO / TODO(owner): Replace this fallback once the owner supplies profile details. It prevents bracketed brief placeholders from appearing in the hero.
-  demoProfile: {
-    name: "Sunny",
-    role: "IT fresher / product-minded developer",
-    location: "Punjab, India",
-    statement: "I build small, useful tools with a sharp eye for how they feel to use.",
-    availability: "Open to roles from July 2026",
-    email: "sunny.dev@example.com",
-    socials: ["GitHub", "LinkedIn"],
-    resumeUrl: "#resume",
+    name: "Sahebjot",
+    heroLabel: "IT Fresher",
+    fullName: "Sahebjot Singh Bandeshah",
+    role: "Applied AI & machine learning",
+    location: "Mumbai, India",
+    statement: "I’m a final-year IT student interested in applied AI. I’d like to get better at building and evaluating ML models.",
+    availability: "Open to internships and full-time roles",
+    email: "sahebjot.b@gmail.com",
+    github: "https://github.com/Sahebeer",
+    linkedin: "https://www.linkedin.com/in/sahebjot-singh-bendeshah-310275291/",
+    resumeUrl: "/sahebjot-resume.pdf",
   },
   about: {
     paragraphs: [
-      "I like the part of software where a rough idea becomes a dependable, legible tool.",
-      "My work sits between interface detail and practical systems: small products with a clear job, a quick response, and no unnecessary theatre.",
+      "I’m a final-year IT student in Mumbai. I work across model training, evaluation, and the backend services that put models to use.",
+      "I’m interested in what happens outside the training set: when a model should reject an input, what a validation score misses, and which checks can run locally.",
     ],
-    currently: {
-      learning: "Type-safe product architecture",
-      building: "A calmer personal finance tracker",
-      reading: "Notes on industrial design",
+    education: {
+      degree: "B.Tech in Information Technology",
+      institution: "K. J. Somaiya Institute of Technology",
+      dates: "2023–2027",
+      details: "Honours in Cybersecurity · CGPA 8.4/10",
     },
-    techStack: ["TypeScript", "Next.js", "React", "Node.js", "SQL", "Three.js"],
+    techStack: ["Python", "PyTorch", "scikit-learn", "FastAPI", "SQL", "Docker"],
+    skills: [
+      { label: "Machine learning", tools: "PyTorch, TensorFlow/Keras, scikit-learn, transfer learning" },
+      { label: "Vision & GenAI", tools: "Image classification, YOLOv8, Hugging Face, RAG" },
+      { label: "Backend & data", tools: "FastAPI, Node.js/Express, SQL, MongoDB, Docker Compose" },
+    ],
+    achievements: [
+      {
+        title: "EcoSnap · ACM KJSCE Hackathon",
+        detail: "Placed 7th of 36 teams with an AI waste-verification and rewards platform.",
+      },
+      {
+        title: "Kora · KJSIT Campus Hackathon 2026",
+        detail: "Built for life cycle assessment in mining and metallurgy. The team was among 45 of 84 selected in KJSIT’s institute round for SIH 2026.",
+        link: koraRepository,
+        linkLabel: "Kora repository",
+      },
+      {
+        title: "AWS training",
+        detail: "AWS Introduction to Generative AI badge earned. AWS re/Start in progress.",
+      },
+    ],
   },
   projects: [
-    // DEMO
     {
-      slug: "ledgerline",
+      slug: "agrinexus",
       code: "P-01",
-      title: "Ledgerline",
-      summary: "A quiet expense tracker that turns recurring spending into a readable weekly rhythm.",
+      title: "AgriNexus",
+      summary: "An AI crop intelligence platform that screens out non-leaf images before returning a disease prediction.",
       year: "2026",
-      role: "Product + full-stack",
-      status: "Prototype",
-      stack: ["Next.js", "TypeScript", "SQLite"],
-      metric: { label: "Core loop", value: "under 30 sec" },
+      role: "ML pipeline and backend · team of two",
+      status: "Containerized prototype",
+      stack: ["PyTorch", "FastAPI", "Next.js", "PostgreSQL", "Docker Compose"],
+      metric: { label: "Validation accuracy", value: "97.65%" },
       featured: true,
       cover: "ledgerline",
-      coverAlt: "A warm paper-toned project plate labelled P-01 Ledgerline",
+      coverAlt: "Project plate for AgriNexus",
+      repository: "https://github.com/Sahebeer/AgriNexus",
+      problem: "A classifier trained on lab-style images struggled with field photos and could return a disease prediction for an image without a leaf.",
+      contributions: [
+        "Replaced an EfficientNetB0 baseline with ConvNeXt-Base trained on PlantVillage and PlantDoc.",
+        "Designed a two-stage rejection pipeline using a MobileNetV3 leaf filter and an explicit background class.",
+        "Built the FastAPI service for both PyTorch models and containerized it alongside Next.js and PostgreSQL.",
+        "Integrated weather, soil, and Sentinel-2 NDVI data with a crop recommender and field-aware advisory.",
+      ],
+      evidence: "Peak validation accuracy was 97.65%, with 88.62% macro-F1 across 61 classes. The pipeline rejected all nine images in a small non-leaf test.",
+      limits: "On an external PlantDoc benchmark with unmatched classes and different image conditions, accuracy fell to 42.86% and macro-F1 to 14.84%. The non-leaf rejection test covered nine images.",
     },
-    // DEMO
     {
-      slug: "fieldnote",
+      slug: "ecosnap",
       code: "P-02",
-      title: "Fieldnote",
-      summary: "A lightweight field log for collecting observations without losing the thread.",
-      year: "2025",
-      role: "Design + frontend",
-      status: "Shipped in beta",
-      stack: ["React", "Vite", "IndexedDB"],
-      metric: { label: "Capture time", value: "3 taps" },
-      featured: false,
+      title: "EcoSnap",
+      summary: "A waste-verification and rewards app that checks submitted photos before issuing points.",
+      year: "2025–present",
+      role: "Verification pipeline and full stack · team of two",
+      status: "Prototype",
+      stack: ["Expo", "Node.js/Express", "MongoDB", "Flask", "YOLOv8", "Gemini"],
+      metric: { label: "Hackathon placement", value: "7th / 36" },
+      featured: true,
       cover: "fieldnote",
-      coverAlt: "A cool grey project plate labelled P-02 Fieldnote",
+      coverAlt: "Project plate for EcoSnap",
+      repository: "https://github.com/Sahebeer/EcoSnapp",
+      problem: "A photo-based rewards system needs to handle duplicate, edited, generated, and irrelevant submissions before it issues points.",
+      contributions: [
+        "Designed the fraud checks for duplicates, generated images, image edits, visual similarity, and metadata.",
+        "Put a local YOLOv8m screen before the Gemini call so irrelevant images could be rejected without a paid request.",
+        "Built the Expo client, Express and MongoDB backend, and Flask AI service, including rewards and coupon redemption.",
+      ],
+      evidence: "Irrelevant submissions rejected by the local gate incurred no Gemini API cost. The project placed 7th of 36 teams at the ACM KJSCE Hackathon.",
+      limits: "Verification was tested on example fraud submissions. The prototype has no formal accuracy benchmark or public-user evaluation.",
     },
-    // DEMO
     {
-      slug: "signal-api",
+      slug: "kora",
       code: "P-03",
-      title: "Signal API",
-      summary: "A small REST API that keeps event data consistent between a student club and its dashboard.",
-      year: "2025",
-      role: "Backend + documentation",
-      status: "Maintained",
-      stack: ["Node.js", "PostgreSQL", "OpenAPI"],
-      metric: { label: "Endpoints", value: "14" },
+      title: "Kora",
+      summary: "A life cycle assessment platform for mining and metallurgy.",
+      year: "2026",
+      role: "Hackathon team member",
+      status: "Hackathon project",
+      stack: [],
+      metric: { label: "SIH institute round", value: "Selected" },
       featured: false,
       cover: "signal-api",
-      coverAlt: "A dark project plate labelled P-03 Signal API",
+      coverAlt: "Project plate for Kora",
+      repository: koraRepository,
+      contributions: [],
+      evidence: "Kora was the team’s entry at the KJSIT Campus Hackathon. The team was among 45 of 84 selected in KJSIT’s institute round for Smart India Hackathon 2026.",
     },
   ] satisfies Project[],
-  // DEMO
+  terminal: {
+    title: "Portfolio terminal",
+    status: "Simulated shell",
+    outputLabel: "Terminal output",
+    inputLabel: "Terminal command",
+    placeholder: "Type help",
+    runLabel: "Run",
+    help: [
+      "ls [path]  ·  List the virtual files",
+      "cd [path]  ·  Change directory",
+      "pwd  ·  Print your location",
+      "cat README.md  ·  Read about a project",
+      "git stats  ·  Show AgriNexus results",
+      "git status  ·  Check the workbench",
+      "whoami  ·  Identify the operator",
+      "clear  ·  Clear the output",
+    ],
+    readme: "Sahebjot’s portfolio. Start with ls projects, then cd into a project and read its README.md.",
+    moved: "Directory changed. Your tab stayed put.",
+    missingDirectory: "That directory is off the map. Try ls.",
+    missingFile: "That file is missing from the workbench. Try ls.",
+    unknown: "No match. Type help to see what this terminal understands.",
+    gitStatus: "No merge conflicts in this session. A minor miracle.",
+    sudo: "Permission denied. Even the leaves have boundaries.",
+  },
   developerArtifact: {
     label: "Developer workbench / process left visible",
-    title: "Trace the build, not just the outcome.",
-    body: "A little evidence of the work in motion makes the portfolio feel lived-in: a command, a route, a rough edge, a project that has not been polished into a case study yet.",
-    terminalLabel: "Local session / P-01 Ledgerline",
-    terminalStatus: "Live trace / demo",
-    prompt: "dev@workbench:~/ledgerline$",
+    title: "Testing model limits",
+    body: "AgriNexus showed how much results can change when the test images differ from the training data.",
+    terminalLabel: "AgriNexus / evaluation",
+    terminalStatus: "Recorded results",
+    prompt: "agrinexus>",
     terminalLines: [
-      "npm run check",
-      "14 routes checked / 0 blocking errors",
-      "route /expenses     42ms",
-      "schema: recurring_spend     ok",
-      "git show --stat       P-01",
+      "validation: 61 classes",
+      "validation accuracy: 97.65%",
+      "validation macro-F1: 88.62%",
+      "external PlantDoc accuracy: 42.86%",
+      "external PlantDoc macro-F1: 14.84%",
+      "non-leaf rejection: 9/9 (small test)",
     ],
     wallLabel: "Project wall / small systems",
-    wallNote: "Three frames from the same workbench. Different jobs, same appetite for useful tools.",
+    wallNote: "Applied AI and hackathon projects.",
   } satisfies DeveloperArtifact,
   directions: [
     {
@@ -355,9 +408,9 @@ export const site = {
       body: "Select a model to bring it forward.",
       trigger: "Select a model",
       lineup: [
-        { code: "P-01", title: "Ledgerline" },
-        { code: "P-02", title: "Fieldnote" },
-        { code: "P-03", title: "Signal API" },
+        { code: "P-01", title: "AgriNexus" },
+        { code: "P-02", title: "EcoSnap" },
+        { code: "P-03", title: "Kora" },
       ],
     },
   },

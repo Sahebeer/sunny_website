@@ -6,35 +6,36 @@ import { Environment, Html, MeshReflectorMaterial, Preload, useGLTF, useProgress
 import gsap from "gsap";
 import dynamic from "next/dynamic";
 import * as THREE from "three";
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type WheelEvent as ReactWheelEvent } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type MutableRefObject } from "react";
 import { site, type Project } from "@site";
+import { PortfolioTerminal } from "./portfolio-terminal";
 import styles from "./three-portfolio.module.css";
 
 const RunnerGame = dynamic(() => import("./runner-game"), { ssr: false });
 
 type Section = "home" | "projects" | "about" | "contact";
-type Palette = "signal" | "paper" | "acid";
-type RouteState = { portfolioRoute: true; view: Section; project: number; scrollY: number };
+type Route = { view: Section; project: string | null };
+type RouteState = Route & { portfolioRoute: true; scrollY: number; openedFromPortfolio: boolean };
 
 const sections: Section[] = ["home", "projects", "about", "contact"];
-const fallbackProfile = site.profile.name.startsWith("[") ? site.demoProfile : site.profile;
+const { profile, about, world } = site;
 
-function readRoute() {
-  if (typeof window === "undefined") return { view: "home" as Section, project: -1 };
+function readRoute(): Route {
+  if (typeof window === "undefined") return { view: "home", project: null };
   const params = new URLSearchParams(window.location.search);
   const view = params.get("view");
   const rawProject = params.get("project");
-  const project = rawProject === null ? -1 : Number(rawProject);
+  const project = site.projects.find((item) => item.slug === rawProject)?.slug ?? null;
   return {
-    view: sections.includes(view as Section) ? (view as Section) : "home",
-    project: Number.isInteger(project) && project >= 0 && project < site.projects.length ? project : -1,
+    view: project ? "projects" : sections.find((section) => section === view) ?? "home",
+    project,
   };
 }
 
-function routeUrl(view: Section, project: number) {
+function routeUrl(view: Section, project: string | null = null) {
   const params = new URLSearchParams();
   if (view !== "home") params.set("view", view);
-  if (project >= 0) params.set("project", String(project));
+  if (project) params.set("project", project);
   const query = params.toString();
   return `${window.location.pathname}${query ? `?${query}` : ""}`;
 }
@@ -169,9 +170,8 @@ function ImportedAsset({ path, targetSize, position, rotation = [0, 0, 0], activ
   return <group ref={groupRef} position={initialTransform.position} rotation={initialTransform.rotation} scale={initialTransform.scale}><primitive object={clone} /></group>;
 }
 
-function Snow({ reducedMotion }: { reducedMotion: boolean }) {
-  const { viewport } = useThree();
-  const count = viewport.width < 6 ? 180 : 520;
+function Snow() {
+  const count = useThree((state) => state.size.width <= 768 ? 180 : 520);
   const mesh = useRef<THREE.InstancedMesh>(null);
   const flakes = useMemo(() => Array.from({ length: count }, (_, index) => ({
     x: ((index * 37) % 100) / 100 * 24 - 12,
@@ -184,12 +184,10 @@ function Snow({ reducedMotion }: { reducedMotion: boolean }) {
   useFrame((_, delta) => {
     if (!mesh.current) return;
     flakes.forEach((flake, index) => {
-      if (!reducedMotion) {
-        flake.y -= delta * flake.speed;
-        flake.x += Math.sin(flake.y * 0.4 + index) * delta * flake.drift;
-        if (flake.y < -1) flake.y = 12;
-        if (flake.x > 13) flake.x = -13;
-      }
+      flake.y -= delta * flake.speed;
+      flake.x += Math.sin(flake.y * 0.4 + index) * delta * flake.drift;
+      if (flake.y < -1) flake.y = 12;
+      if (flake.x > 13) flake.x = -13;
       dummy.position.set(flake.x, flake.y, flake.z);
       dummy.scale.setScalar(index % 7 === 0 ? 0.032 : 0.018);
       dummy.updateMatrix();
@@ -202,7 +200,15 @@ function Snow({ reducedMotion }: { reducedMotion: boolean }) {
 
 function Ground() {
   const { viewport } = useThree();
-  return <mesh rotation-x={-Math.PI / 2} position={[0, -0.58, 0]} receiveShadow><planeGeometry args={[Math.max(40, viewport.width * 3), 40]} /><MeshReflectorMaterial blur={[280, 80]} resolution={512} mixBlur={1} mixStrength={1.25} roughness={0.82} depthScale={1.4} minDepthThreshold={0.4} maxDepthThreshold={1.4} color="#0b1618" metalness={0.38} /></mesh>;
+  const mobile = useThree((state) => state.size.width <= 768);
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[0, -0.58, 0]} receiveShadow>
+      <planeGeometry args={[Math.max(40, viewport.width * 3), 40]} />
+      {mobile
+        ? <meshStandardMaterial color="#0b1618" roughness={0.82} metalness={0.38} />
+        : <MeshReflectorMaterial blur={[280, 80]} resolution={512} mixBlur={1} mixStrength={1.25} roughness={0.82} depthScale={1.4} minDepthThreshold={0.4} maxDepthThreshold={1.4} color="#0b1618" metalness={0.38} />}
+    </mesh>
+  );
 }
 
 function LightRig({ reducedMotion }: { reducedMotion: boolean }) {
@@ -229,18 +235,24 @@ const cameraTargets: Record<Section, { position: [number, number, number]; lookA
 };
 
 function CameraRig({ view, reducedMotion, pointer }: { view: Section; reducedMotion: boolean; pointer: MutableRefObject<{ x: number; y: number }> }) {
-  const { camera } = useThree();
+  const { camera, invalidate } = useThree();
+  const wideHome = useThree((state) => state.size.width >= 1000) && view === "home";
   const lookAt = useRef(new THREE.Vector3(...cameraTargets.home.lookAt));
   useEffect(() => {
     const target = cameraTargets[view];
+    const [x, y, z] = target.lookAt;
+    // Aim higher on wide Home layouts to leave the forecourt below the terminal.
+    const lookY = y + (wideHome ? 3.5 : 0);
     if (reducedMotion) {
       camera.position.set(...target.position);
-      lookAt.current.set(...target.lookAt);
+      lookAt.current.set(x, lookY, z);
+      camera.lookAt(lookAt.current);
+      invalidate();
       return;
     }
     gsap.to(camera.position, { x: target.position[0], y: target.position[1], z: target.position[2], duration: 1.5, ease: "power3.inOut", overwrite: true });
-    gsap.to(lookAt.current, { x: target.lookAt[0], y: target.lookAt[1], z: target.lookAt[2], duration: 1.5, ease: "power3.inOut", overwrite: true });
-  }, [camera, reducedMotion, view]);
+    gsap.to(lookAt.current, { x, y: lookY, z, duration: 1.5, ease: "power3.inOut", overwrite: true });
+  }, [camera, invalidate, reducedMotion, view, wideHome]);
   useFrame(() => camera.lookAt(lookAt.current.x + (reducedMotion ? 0 : pointer.current.x * 0.18), lookAt.current.y + (reducedMotion ? 0 : pointer.current.y * 0.18), lookAt.current.z));
   return null;
 }
@@ -275,159 +287,370 @@ function Scene({ view, reducedMotion, pointer, onReady }: { view: Section; reduc
     const timer = window.setTimeout(() => setShowPrototype(false), reducedMotion ? 0 : 1600);
     return () => window.clearTimeout(timer);
   }, [reducedMotion, view]);
-  return <><Environment files="/assets/hdri-moonlit_golf.hdr" background={false} /><color attach="background" args={["#030708"]} /><fog attach="fog" args={["#071013", 12, 59]} /><CameraRig view={view} reducedMotion={reducedMotion} pointer={pointer} /><LightRig reducedMotion={reducedMotion} /><Model path="/models/station.glb" name="station" position={[0, -0.35, -1.5]} scale={0.82} /><Model path="/models/car.glb" name="car" position={[2.25, 0.12, 6]} rotation={[0, -0.38, 0]} scale={1.05} />{showPrototype && <ImportedAsset path="/models/extra_glbs/free_sci-fi_vehicle_007_-_public_domain_cc0.glb" targetSize={4.2} position={[-3.6, -0.32, 3.05]} rotation={[0, -Math.PI * 0.5, 0]} active={view === "projects"} reducedMotion={reducedMotion} />}<Suspense fallback={null}><Forecourt /></Suspense><Ground /><Snow reducedMotion={reducedMotion} /><EffectComposer multisampling={0}><Bloom luminanceThreshold={0.8} mipmapBlur intensity={0.9} radius={0.62} /><Vignette eskil={false} offset={0.18} darkness={0.84} /><Noise premultiply opacity={0.1} /><ChromaticAberration offset={new THREE.Vector2(0.00045, 0.00045)} radialModulation modulationOffset={0.35} /></EffectComposer><Preload all /></>;
+  return <><Environment files="/assets/hdri-moonlit_golf.hdr" background={false} /><color attach="background" args={["#030708"]} /><fog attach="fog" args={["#071013", 12, 59]} /><CameraRig view={view} reducedMotion={reducedMotion} pointer={pointer} /><LightRig reducedMotion={reducedMotion} /><Model path="/models/station.glb" name="station" position={[0, -0.35, -1.5]} scale={0.82} /><Model path="/models/car.glb" name="car" position={[2.25, 0.12, 6]} rotation={[0, -0.38, 0]} scale={1.05} />{showPrototype && <ImportedAsset path="/models/extra_glbs/free_sci-fi_vehicle_007_-_public_domain_cc0.glb" targetSize={4.2} position={[-3.6, -0.32, 3.05]} rotation={[0, -Math.PI * 0.5, 0]} active={view === "projects"} reducedMotion={reducedMotion} />}<Suspense fallback={null}><Forecourt /></Suspense><Ground />{!reducedMotion && <Snow />}<EffectComposer multisampling={0}><Bloom luminanceThreshold={0.8} mipmapBlur intensity={0.9} radius={0.62} /><Vignette eskil={false} offset={0.18} darkness={0.84} /><Noise premultiply opacity={0.1} /><ChromaticAberration offset={new THREE.Vector2(0.00045, 0.00045)} radialModulation modulationOffset={0.35} /></EffectComposer><Preload all /></>;
 }
 
-function TerminalTrace() {
-  const logRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; });
-  return <div className={styles.terminal} aria-label={site.developerArtifact.terminalLabel}><div className={styles.terminalTop}><span>{site.developerArtifact.terminalLabel}</span><span>{site.developerArtifact.terminalStatus}</span></div><div className={styles.terminalLog} ref={logRef} role="log" aria-live="polite" tabIndex={0}>{site.developerArtifact.terminalLines.map((line) => <div key={line}><span className={styles.prompt}>{site.developerArtifact.prompt}</span> {line}</div>)}<div><span className={styles.prompt}>{site.developerArtifact.prompt}</span><span className={styles.cursor} aria-hidden="true" /></div></div></div>;
-}
-
-function HomeWorkbench() {
-  return <section className={styles.homeWorkbench} aria-labelledby="workbench-title">
-    <div className={styles.homeWorkbenchCopy}>
-      <span className={styles.homeWorkbenchKicker}>Operator profile / 001</span>
-      <h3 id="workbench-title">A developer who likes useful edges.</h3>
-      <p>{site.about.paragraphs[0]}</p>
-      <div className={styles.stackBlock}>
-        <span>Working stack</span>
-        <div className={styles.stackList}>{site.about.techStack.map((item) => <span key={item}>{item}</span>)}</div>
-      </div>
+function AboutContent() {
+  return (
+    <div className={styles.contentPlate}>
+      <h2 id="about-title">{world.aboutTitle}</h2>
+      {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      <h3>Education</h3>
+      <p><strong>{about.education.degree}</strong><br />{about.education.institution} · {about.education.dates}<br />{about.education.details}</p>
+      <h3>Technical skills</h3>
+      <dl className={styles.specRows}>
+        {about.skills.map(({ label, tools }) => <div key={label}><dt>{label}</dt><dd>{tools}</dd></div>)}
+      </dl>
+      <h3>Achievements &amp; training</h3>
+      <ul className={styles.achievements}>
+        {about.achievements.map((achievement) => (
+          <li key={achievement.title}>
+            <strong>{achievement.title}</strong>
+            <p>{achievement.detail}</p>
+            {"link" in achievement && <a href={achievement.link}>{achievement.linkLabel}</a>}
+          </li>
+        ))}
+      </ul>
     </div>
-    <TerminalTrace />
-  </section>;
+  );
 }
 
-function ProjectSpec({ project }: { project: Project }) {
-  return <div className={styles.projectSpec}><div className={styles.specVisual}><span>{project.code}</span><strong>{project.title}</strong><small>{project.summary}</small></div><dl><div><dt>{site.world.specLabels.stack}</dt><dd>{project.stack.join(" / ")}</dd></div><div><dt>{site.world.specLabels.role}</dt><dd>{project.role}</dd></div><div><dt>Year</dt><dd>{project.year}</dd></div><div><dt>Status</dt><dd>{project.status}</dd></div><div><dt>{project.metric.label}</dt><dd>{project.metric.value}</dd></div></dl></div>;
+function ContactContent() {
+  return (
+    <div className={styles.contentPlate}>
+      <h2 id="contact-title">{world.contactTitle}</h2>
+      <p>{world.contactNote}</p>
+      <dl className={styles.specRows}>
+        <div><dt>Email</dt><dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd></div>
+        <div><dt>GitHub</dt><dd><a href={profile.github}>Sahebeer</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href={profile.linkedin}>{profile.fullName}</a></dd></div>
+        <div><dt>Resume</dt><dd><a href={profile.resumeUrl} download>Download resume (PDF)</a></dd></div>
+      </dl>
+    </div>
+  );
 }
 
-function ProjectScreen({ project, index, onOpen }: { project: Project; index: number; onOpen: (index: number, target: HTMLElement) => void }) {
-  return <Html position={[(-3.5 + index * 3.5) * 0.82, 2.15, -1.5 + -1.42 * 0.82]} transform distanceFactor={7} occlude={false}><button className={styles.projectScreen} type="button" onClick={(event) => onOpen(index, event.currentTarget)}><span>{project.code} / SCREEN {String(index + 1).padStart(2, "0")}</span><strong>{project.title}</strong><small>{project.metric.label} / {project.metric.value}</small><i aria-hidden="true" /></button></Html>;
+function ProjectDetails({ project }: { project: Project }) {
+  return (
+    <>
+      <p>{project.summary}</p>
+      <a className={styles.action} href={project.repository}>View {project.title} on GitHub</a>
+      <dl className={styles.specRows}>
+        <div><dt>Role</dt><dd>{project.role}</dd></div>
+        <div><dt>Period</dt><dd>{project.year}</dd></div>
+        <div><dt>Status</dt><dd>{project.status}</dd></div>
+        {project.stack.length > 0 && <div><dt>Stack</dt><dd>{project.stack.join(" / ")}</dd></div>}
+      </dl>
+      {project.problem && <><h3>Problem</h3><p>{project.problem}</p></>}
+      {project.contributions.length > 0 && (
+        <>
+          <h3>What I built</h3>
+          <ul>{project.contributions.map((contribution) => <li key={contribution}>{contribution}</li>)}</ul>
+        </>
+      )}
+      <h3>Results</h3>
+      <p>{project.evidence}</p>
+      {project.limits && <><h3>Known limits</h3><p>{project.limits}</p></>}
+    </>
+  );
+}
+
+function ProjectScreen({ project, index, onOpen }: { project: Project; index: number; onOpen: (event: MouseEvent<HTMLAnchorElement>, slug: string) => void }) {
+  return (
+    <Html position={[(-3.5 + index * 3.5) * 0.82, 2.15, -1.5 - 1.42 * 0.82]} transform distanceFactor={7}>
+      <a className={styles.projectScreen} href={routeUrl("projects", project.slug)} onClick={(event) => onOpen(event, project.slug)} tabIndex={-1}>
+        <span>{project.code}</span><strong>{project.title}</strong><small>{project.metric.value}</small>
+      </a>
+    </Html>
+  );
 }
 
 function Boot({ started, progress, onStart, ready }: { started: boolean; progress: number; onStart: () => void; ready: boolean }) {
   if (ready) return null;
-  return <div className={`${styles.boot} ${started ? styles.bootLoading : ""}`}><div className={styles.bootInner}><span>{site.world.bootKicker}</span><h1>{site.world.bootTitle}</h1><p>{site.world.bootBody}</p>{started ? <div className={styles.bootProgress}><div><span>loading scene</span><strong>{progress}%</strong></div><i><b style={{ width: `${progress}%` }} /></i></div> : <button type="button" onClick={onStart}>{site.world.bootAction}</button>}</div></div>;
+  return (
+    <div className={`${styles.boot} ${started ? styles.bootLoading : ""}`}>
+      <div className={styles.bootInner}>
+        <h1>{world.bootTitle}</h1>
+        <p>{world.bootBody}</p>
+        {started ? (
+          <div className={styles.bootProgress} role="progressbar" aria-label="Loading scene" aria-valuenow={progress}>
+            <div><span>Loading scene</span><strong>{progress}%</strong></div>
+            <i><b style={{ width: `${progress}%` }} /></i>
+          </div>
+        ) : <button className={styles.action} type="button" onClick={onStart}>{world.bootAction}</button>}
+      </div>
+    </div>
+  );
 }
 
 export function ThreePortfolio() {
   const [started, setStarted] = useState(false);
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [view, setView] = useState<Section>(() => readRoute().view);
-  const [project, setProject] = useState(() => readRoute().project);
-  const [palette, setPalette] = useState<Palette>("signal");
+  const [route, setRoute] = useState(readRoute);
   const [gamePromptVisible, setGamePromptVisible] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
-  const panelRef = useRef<HTMLElement>(null);
+  const [hidden, setHidden] = useState(false);
+  const sectionRefs = useRef<Partial<Record<Section, HTMLElement | null>>>({});
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const gameSentinelRef = useRef<HTMLDivElement>(null);
   const gameSectionRef = useRef<HTMLDivElement>(null);
   const gameStartRef = useRef(0);
-  const gameOpenRef = useRef(false);
-  const reducedMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pointer = useRef({ x: 0, y: 0 });
-  const wheelLock = useRef(false);
-  const scrollSync = useRef(false);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { view, project } = route;
+  const activeProject = site.projects.find((item) => item.slug === project);
+  const markReady = useCallback(() => setReady(true), []);
 
-  const applyRoute = useCallback((next: { view: Section; project: number }, shouldScroll = true) => {
-    setView(next.view);
-    setProject(next.project);
-    if (shouldScroll) {
-      scrollSync.current = true;
-      window.scrollTo({ top: sections.indexOf(next.view) * window.innerHeight, behavior: "smooth" });
-      window.setTimeout(() => { scrollSync.current = false; }, 850);
-    }
-  }, []);
-  const navigate = useCallback((nextView: Section, nextProject = -1, replace = false) => {
-    const state: RouteState = { portfolioRoute: true, view: nextView, project: nextProject, scrollY: window.scrollY };
-    window.history[replace ? "replaceState" : "pushState"](state, "", routeUrl(nextView, nextProject));
-    applyRoute({ view: nextView, project: nextProject });
-  }, [applyRoute]);
-  const closePanel = useCallback(() => {
-    const next = readRoute();
-    const state: RouteState = { portfolioRoute: true, view: next.view, project: -1, scrollY: window.scrollY };
-    window.history.pushState(state, "", routeUrl(next.view, -1));
-    setProject(-1);
-    window.requestAnimationFrame(() => openerRef.current?.focus({ preventScroll: true }));
-  }, []);
+  function scrollToView(nextView: Section) {
+    const section = sectionRefs.current[nextView];
+    if (section) window.scrollTo({ top: section.offsetTop, behavior: "instant" });
+  }
 
-  useEffect(() => {
+  function storeRoute(next: Route, method: "pushState" | "replaceState", openedFromPortfolio = false) {
+    const state: RouteState = { ...next, portfolioRoute: true, scrollY: window.scrollY, openedFromPortfolio };
+    window.history[method](state, "", routeUrl(next.view, next.project));
+  }
+
+  useLayoutEffect(() => {
+    if (!ready) return;
     const initial = readRoute();
     window.history.scrollRestoration = "manual";
-    window.history.replaceState({ portfolioRoute: true, ...initial, scrollY: window.scrollY } satisfies RouteState, "", routeUrl(initial.view, initial.project));
-    const onPop = (event: PopStateEvent) => {
+    scrollToView(initial.view);
+    storeRoute(initial, "replaceState");
+    if (!initial.project) sectionRefs.current[initial.view]?.focus({ preventScroll: true });
+    function onPop(event: PopStateEvent) {
       const next = readRoute();
-      applyRoute(next, false);
-      window.requestAnimationFrame(() => window.scrollTo(0, typeof event.state?.scrollY === "number" ? event.state.scrollY : sections.indexOf(next.view) * window.innerHeight));
-    };
+      setRoute(next);
+      const scrollY = event.state?.scrollY;
+      if (typeof scrollY === "number") window.scrollTo({ top: scrollY, behavior: "instant" });
+      else scrollToView(next.view);
+    }
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [applyRoute]);
+  }, [ready]);
+
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && project >= 0) { event.preventDefault(); closePanel(); } };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [closePanel, project]);
-  useEffect(() => { if (project >= 0) window.requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true })); }, [project]);
-  useEffect(() => {
-    const onPointer = (event: PointerEvent) => { pointer.current.x = event.clientX / window.innerWidth * 2 - 1; pointer.current.y = -(event.clientY / window.innerHeight * 2 - 1); };
-    const onScroll = () => {
-      if (wheelLock.current || scrollSync.current || project >= 0 || gameOpenRef.current) return;
-      const index = Math.round(window.scrollY / Math.max(window.innerHeight, 1));
-      const nextView = sections[Math.max(0, Math.min(sections.length - 1, index))];
-      if (nextView !== view) navigate(nextView);
-    };
-    window.addEventListener("pointermove", onPointer, { passive: true });
+    if (!ready || project || gameOpen) return;
+    function onScroll() {
+      if (window.history.state?.project) return;
+      const midpoint = window.scrollY + window.innerHeight * 0.48;
+      const nextView = sections.reduce<Section>((current, section) => (
+        (sectionRefs.current[section]?.offsetTop ?? Infinity) <= midpoint ? section : current
+      ), "home");
+      if (nextView === view) return;
+      const next = { view: nextView, project: null };
+      storeRoute(next, "replaceState");
+      setRoute(next);
+    }
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("pointermove", onPointer); window.removeEventListener("scroll", onScroll); };
-  }, [gameOpen, navigate, project, view]);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [ready, project, view, gameOpen]);
+
+  useEffect(() => {
+    function onPointer(event: PointerEvent) {
+      pointer.current.x = event.clientX / window.innerWidth * 2 - 1;
+      pointer.current.y = -(event.clientY / window.innerHeight * 2 - 1);
+    }
+    function onVisibility() { setHidden(document.hidden); }
+    onVisibility();
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pointermove", onPointer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
 
   useEffect(() => {
     const sentinel = gameSentinelRef.current;
     if (!sentinel) return;
-    const observer = new IntersectionObserver(([entry]) => setGamePromptVisible(entry.isIntersecting && !gameOpen), { rootMargin: "0px 0px 320px 0px" });
+    const observer = new IntersectionObserver(([entry]) => setGamePromptVisible(entry.isIntersecting && !gameOpen));
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, [gameOpen, ready]);
 
   useEffect(() => {
-    if (!gameOpen) return;
+    const gameSection = gameSectionRef.current;
+    if (!gameOpen || !gameSection) return;
     gameStartRef.current = window.scrollY;
-    let revealed = false;
-    const revealGame = () => {
-      if (revealed || !gameSectionRef.current || gameSectionRef.current.offsetHeight === 0) return;
-      revealed = true;
-      gameSectionRef.current.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-      resizeObserver.disconnect();
-    };
-    const resizeObserver = new ResizeObserver(revealGame);
-    if (gameSectionRef.current) resizeObserver.observe(gameSectionRef.current);
-    const revealTimer = window.setTimeout(revealGame, 1200);
-    const onScroll = () => {
-      if (window.scrollY + window.innerHeight * 1.5 < gameStartRef.current) setGameOpen(false);
-    };
+    const observer = new ResizeObserver(() => {
+      if (!gameSection.offsetHeight) return;
+      gameSection.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth", block: "start" });
+      observer.disconnect();
+    });
+    observer.observe(gameSection);
+    function onScroll() {
+      if (window.scrollY + window.innerHeight < gameStartRef.current) setGameOpen(false);
+    }
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.clearTimeout(revealTimer); resizeObserver.disconnect(); window.removeEventListener("scroll", onScroll); };
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [gameOpen, reducedMotion]);
 
-  const openProject = (index: number, target: HTMLElement) => { openerRef.current = target; navigate("projects", index); };
-  const onWheel = (event: ReactWheelEvent<HTMLElement>) => {
-    const delta = (event.nativeEvent as WheelEvent).deltaY;
-    if (Math.abs(delta) < 4 || project >= 0 || wheelLock.current) return;
-    const current = sections.indexOf(view);
-    const next = Math.max(0, Math.min(sections.length - 1, current + (delta > 0 ? 1 : -1)));
-    if (sections[next] === view) return;
-    wheelLock.current = true;
-    navigate(sections[next]);
-    window.setTimeout(() => { wheelLock.current = false; }, 700);
-  };
-  const activeProject = project >= 0 ? site.projects[project] : null;
-  const openGame = () => { gameOpenRef.current = true; setGameOpen(true); setGamePromptVisible(false); };
-  const closeGame = () => { gameOpenRef.current = false; setGameOpen(false); };
+  useLayoutEffect(() => {
+    if (!ready) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (activeProject) {
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+    } else if (dialog.open) {
+      dialog.close();
+      const opener = openerRef.current;
+      if (opener?.isConnected && opener.offsetWidth) opener.focus({ preventScroll: true });
+      else sectionRefs.current.projects?.focus({ preventScroll: true });
+      openerRef.current = null;
+    }
+  }, [activeProject, ready]);
 
-  return <main className={`${styles.world} ${styles[palette]} ${view === "home" ? styles.homeView : ""}`} onWheel={onWheel}><div className={styles.canvas} aria-hidden="true">{started && <Canvas frameloop={gameOpen ? "demand" : "always"} dpr={[1, 2]} shadows gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.5 }} camera={{ fov: 35, near: 0.1, far: 100, position: cameraTargets.home.position }} onCreated={({ gl }) => { gl.setPixelRatio(Math.min(window.devicePixelRatio, 2)); }}><Suspense fallback={null}><ProgressReporter onProgress={setProgress} /><Scene view={view} reducedMotion={reducedMotion} pointer={pointer} onReady={() => setReady(true)} />{view === "projects" && site.projects.map((item, index) => <ProjectScreen key={item.slug} project={item} index={index} onOpen={openProject} />)}</Suspense></Canvas>}</div><Boot started={started} progress={progress} onStart={() => setStarted(true)} ready={ready} />{ready && <><header className={styles.header}><button type="button" className={styles.mark} onClick={() => navigate("home")}>{site.navigation.mark}</button><nav aria-label="Primary navigation">{sections.map((item) => <button key={item} type="button" className={item === view ? styles.activeNav : ""} onClick={() => navigate(item)}>{site.world.nav[item]}</button>)}</nav><span className={styles.status}><i />{site.world.sceneStatus}</span></header><section className={styles.identity} aria-labelledby="portfolio-name"><span>{site.world.sceneLabel}</span><h2 id="portfolio-name">{fallbackProfile.name}</h2><p>{fallbackProfile.role} / {fallbackProfile.location}</p><p className={styles.statement}>{fallbackProfile.statement}</p></section>{view === "home" && <HomeWorkbench />}<div className={styles.sectionLabel}><span>0{sections.indexOf(view) + 1}</span><strong>{site.world.nav[view]}</strong><small>{site.world.sceneHint}</small></div><div className={styles.paletteSwitcher} aria-label="Temporary palette comparison">{site.world.palettes.map((item) => <button key={item.id} type="button" className={palette === item.id ? styles.paletteActive : ""} onClick={() => setPalette(item.id)} aria-label={item.note}>{item.label}</button>)}</div><footer className={styles.footer}><span>{fallbackProfile.availability}</span><span>{fallbackProfile.email}</span></footer><div className={styles.gameTriggerSpace} aria-hidden="true" /><div ref={gameSentinelRef} className={styles.gameSentinel} aria-hidden="true" />{gamePromptVisible && <div className={styles.gamePrompt}><span>{site.miniGame.prompt}</span><button type="button" onClick={openGame}>{site.miniGame.openLabel}</button></div>}{gameOpen && <div ref={gameSectionRef} className={styles.gameMount}><RunnerGame onClose={closeGame} /></div>}<div className={styles.scrollRail} aria-hidden="true">{sections.map((item, index) => <span key={item} className={index === sections.indexOf(view) ? styles.railActive : ""}>0{index + 1}</span>)}</div></>}{activeProject && <><button type="button" className={styles.scrim} aria-label={site.world.closeLabel} onClick={closePanel} /><aside className={styles.panel} ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="project-panel-title"><div className={styles.panelHeader}><span>{site.world.projectsTitle} / {activeProject.code}</span><button type="button" onClick={closePanel} aria-label={`${site.world.closeLabel}: ${activeProject.title}`}>×</button></div><h1 id="project-panel-title">{activeProject.title}</h1><p>{activeProject.summary}</p><ProjectSpec project={activeProject} /><TerminalTrace /><button type="button" className={styles.backButton} onClick={closePanel}>{site.world.backLabel}</button></aside></>}</main>;
+  function navigate(nextView: Section) {
+    setGameOpen(false);
+    const next = { view: nextView, project: null };
+    if (nextView !== view || project) {
+      storeRoute(route, "replaceState");
+      scrollToView(nextView);
+      storeRoute(next, "pushState");
+    } else {
+      scrollToView(nextView);
+    }
+    setRoute(next);
+    sectionRefs.current[nextView]?.focus({ preventScroll: true });
+  }
+
+  function openProject(event: MouseEvent<HTMLAnchorElement>, slug: string) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openerRef.current = event.currentTarget;
+    storeRoute(route, "replaceState");
+    const next: Route = { view: "projects", project: slug };
+    storeRoute(next, "pushState", true);
+    setRoute(next);
+  }
+
+  function closeProject() {
+    if (window.history.state?.openedFromPortfolio) {
+      window.history.back();
+      return;
+    }
+    const next: Route = { view: "projects", project: null };
+    storeRoute(next, "replaceState");
+    setRoute(next);
+  }
+
+  return (
+    <main className={styles.world}>
+      <div className={styles.canvas}>
+        {started && (
+          <Canvas
+            frameloop={gameOpen || hidden || reducedMotion ? "demand" : "always"}
+            dpr={[1, 2]}
+            shadows
+            gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.5 }}
+            camera={{ fov: 35, near: 0.1, far: 100, position: cameraTargets.home.position }}
+            onCreated={({ gl }) => gl.domElement.setAttribute("aria-hidden", "true")}
+          >
+            <Suspense fallback={null}>
+              <ProgressReporter onProgress={setProgress} />
+              <Scene view={view} reducedMotion={reducedMotion} pointer={pointer} onReady={markReady} />
+              {ready && view === "projects" && site.projects.map((item, index) => (
+                <ProjectScreen key={item.slug} project={item} index={index} onOpen={openProject} />
+              ))}
+            </Suspense>
+          </Canvas>
+        )}
+      </div>
+      <Boot started={started} progress={progress} onStart={() => setStarted(true)} ready={ready} />
+      {ready && (
+        <>
+          <header className={styles.header}>
+            <span className={styles.headerTitle}>{site.navigation.headerTitle}</span>
+            <nav aria-label="Primary navigation">
+              {sections.map((item) => (
+                <button key={item} type="button" aria-current={item === view ? "location" : undefined} onClick={() => navigate(item)}>
+                  {world.nav[item]}
+                </button>
+              ))}
+            </nav>
+            <span className={styles.status}>{profile.location}</span>
+          </header>
+
+          <section className={`${styles.station} ${styles.homeStation}`} ref={(element) => { sectionRefs.current.home = element; }} tabIndex={-1} aria-labelledby="portfolio-name">
+            <div className={styles.identity}>
+              <p className={styles.profileLabel}>{profile.heroLabel}</p>
+              <h1 id="portfolio-name">{profile.name}</h1>
+              <p className={styles.statement}>{profile.statement}</p>
+              <p className={styles.availability}>{profile.availability}</p>
+              <div className={styles.actions}>
+                <button type="button" className={styles.action} onClick={() => navigate("projects")}>View projects</button>
+                <a className={styles.action} href={profile.resumeUrl} download>Download resume (PDF)</a>
+              </div>
+            </div>
+            <section className={styles.homeWorkbench} aria-labelledby="workbench-title">
+              <div className={styles.workingStack}>
+                <h2 id="workbench-title">Working stack</h2>
+                <ul className={styles.stackList}>{about.techStack.map((item) => <li key={item}>{item}</li>)}</ul>
+              </div>
+              <PortfolioTerminal />
+            </section>
+          </section>
+
+          <section className={`${styles.station} ${styles.projectsStation}`} ref={(element) => { sectionRefs.current.projects = element; }} tabIndex={-1} aria-labelledby="projects-title">
+            <div className={styles.contentPlate}>
+              <h2 id="projects-title">{world.projectsTitle}</h2>
+              <p>{world.projectsNote}</p>
+              <ul className={styles.projectList}>
+                {site.projects.map((item) => (
+                  <li key={item.slug}>
+                    <a href={routeUrl("projects", item.slug)} onClick={(event) => openProject(event, item.slug)}>
+                      <span className={styles.eyebrow}>{item.code} · {item.status}</span>
+                      <strong>{item.title}</strong>
+                      <span>{item.summary}</span>
+                      <small>{item.metric.value} · {item.metric.label}</small>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section className={`${styles.station} ${styles.aboutStation}`} ref={(element) => { sectionRefs.current.about = element; }} tabIndex={-1} aria-labelledby="about-title">
+            <AboutContent />
+          </section>
+
+          <section className={`${styles.station} ${styles.contactStation}`} ref={(element) => { sectionRefs.current.contact = element; }} tabIndex={-1} aria-labelledby="contact-title">
+            <ContactContent />
+            <footer ref={gameSentinelRef} className={styles.serviceExit}>
+              {gamePromptVisible && <span>{site.miniGame.prompt}</span>}
+              {!gameOpen && <button type="button" className={styles.action} onClick={() => setGameOpen(true)}>{site.miniGame.openLabel}</button>}
+            </footer>
+          </section>
+          {gameOpen && <div ref={gameSectionRef} className={styles.gameMount}><RunnerGame onClose={() => setGameOpen(false)} /></div>}
+          <dialog
+            className={styles.panel}
+            ref={dialogRef}
+            aria-labelledby="project-panel-title"
+            onCancel={(event) => { event.preventDefault(); closeProject(); }}
+            onClick={(event) => { if (event.target === event.currentTarget) closeProject(); }}
+          >
+            {activeProject && (
+              <article className={styles.panelBody}>
+                <header className={styles.panelHeader}>
+                  <span>{world.projectsTitle} / {activeProject.code}</span>
+                  <button type="button" onClick={closeProject} aria-label={world.closeLabel} autoFocus>×</button>
+                </header>
+                <h2 id="project-panel-title">{activeProject.title}</h2>
+                <ProjectDetails project={activeProject} />
+                <button type="button" className={styles.action} onClick={closeProject}>{world.backLabel}</button>
+              </article>
+            )}
+          </dialog>
+        </>
+      )}
+    </main>
+  );
 }
 
