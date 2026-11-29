@@ -224,13 +224,13 @@
   - Check: Lighthouse mobile run before and after; record Performance, LCP and TBT in
   FIX.md. Target Performance ≥ 70.
 
-- [ ] **F-13 Unbalanced layouts.**
+- [x] **F-13 Unbalanced layouts.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/components/portfolio-scene.tsx`, `src/components/three-portfolio.module.css`.
+  - Evaluation performed — Lint/build passed. Compared both views at 1440×900 and 390×844 in `review/ranked/F-13/`, checked no overflow and asserted the Contact panel starts within the top 20% of the first viewport.
+  - Result — Contact content starts noticeably higher with space between it and the canopy. About’s car fills more of the right half at desktop, while the camper remains out of frame.
+  - Notes — Mobile uses the static frame introduced in F-12.
 
   On Contact, move the panel up to reduce the empty space
   above it. On About, balance the right half (adjust the camera so the scene fills it
