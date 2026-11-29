@@ -141,7 +141,7 @@ export const site = {
     sceneStatus: "Scene online",
     nav: { home: "Home", projects: "Projects", about: "About", contact: "Contact" },
     projectsTitle: "Project bay",
-    projectsNote: "Computer vision for agriculture and waste verification, plus a life cycle assessment project.",
+    projectsNote: "Applied ML projects in crop disease detection, waste verification and life cycle assessment.",
     aboutTitle: "Operator notes",
     contactTitle: "Open channel",
     contactNote: "I’m open to internships and full-time roles in applied AI and machine learning.",

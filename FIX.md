@@ -248,13 +248,13 @@
   On both the Projects card and the About page, use:
   "One of 45 teams (of 84) selected in KJSIT's SIH 2026 internal round."
 
-- [ ] **F-15 Projects subtitle.**
+- [x] **F-15 Projects subtitle.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/content/site.ts`.
+  - Evaluation performed — Lint/build passed. Compared Projects in F-14 and F-15 at 1440×900 and 390×844. Browser checked the exact subtitle and no overflow.
+  - Result — The requested sentence reads cleanly and the three cards remain visible.
+  - Notes — Copy supplied in F-15.
 
   Replace it with:
   "Applied ML projects in crop disease detection, waste verification and life cycle
