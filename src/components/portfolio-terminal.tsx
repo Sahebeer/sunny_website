@@ -92,13 +92,13 @@ export function PortfolioTerminal() {
     log?.scrollTo({ top: log.scrollHeight, behavior: "instant" });
   }, [session.entries]);
 
-  function submit() {
-    const command = input.trim();
+  function submit(value: string, focusInput: boolean) {
+    const command = value.trim();
     if (!command) return;
     history.current = [...history.current.slice(1 - maxHistory), command];
     historyIndex.current = null;
     setInput("");
-    inputRef.current?.focus({ preventScroll: true });
+    if (focusInput) inputRef.current?.focus({ preventScroll: true });
 
     setSession(({ directory, entries }) => {
       if (command.toLowerCase() === "clear") return { directory, entries: [] };
@@ -146,7 +146,12 @@ export function PortfolioTerminal() {
           </div>
         ))}
       </div>
-      <form className={styles.terminalForm} onSubmit={(event) => { event.preventDefault(); submit(); }}>
+      <div className={styles.terminalShortcuts}>
+        {terminal.shortcuts.map(({ label, command }) => (
+          <button type="button" key={command} onClick={() => submit(command, false)}>{label}</button>
+        ))}
+      </div>
+      <form className={styles.terminalForm} onSubmit={(event) => { event.preventDefault(); submit(input, true); }}>
         <span className={styles.terminalPrompt} aria-hidden="true">$</span>
         <input
           ref={inputRef}

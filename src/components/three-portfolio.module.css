@@ -12,6 +12,8 @@
 
 .canvas { position: fixed; inset: 0; z-index: 0; }
 .canvas canvas { display: block; width: 100%; height: 100%; }
+.stillScene { position: absolute; inset: 0; display: block; }
+.stillScene img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .boot { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: #020404; color: var(--ink); }
 .bootLoading { background: rgba(2, 4, 4, 0.88); }
 .bootInner { width: min(35rem, calc(100% - 3rem)); }
@@ -146,8 +148,9 @@
 .terminalForm input { width: 100%; min-width: 0; border: 0; background: transparent; font-size: 1rem; }
 .terminalForm input::placeholder { color: var(--muted); }
 .terminalForm input:focus-visible, .terminalForm button:focus-visible { outline-offset: 2px; }
-.terminalForm button { min-width: 3.25rem; padding: 0.35rem 0.65rem; border: 1px solid var(--line); background: var(--portfolio-panel); cursor: pointer; }
-.terminalForm button:hover { border-color: var(--signal); }
+.terminalShortcuts { display: none; }
+.terminalForm button, .terminalShortcuts button { min-width: 3.25rem; padding: 0.35rem 0.65rem; border: 1px solid var(--line); background: var(--portfolio-panel); color: var(--ink); cursor: pointer; }
+.terminalForm button:hover, .terminalShortcuts button:hover { border-color: var(--signal); }
 
 .contentPlate { width: min(100%, 33rem); padding: clamp(1.1rem, 2.4vw, 2rem); overflow-wrap: anywhere; }
 .aboutStation .contentPlate { width: min(100%, 38rem); }
@@ -217,6 +220,17 @@
 
 @media (max-width: 840px) {
   .identity { max-width: 33rem; }
+}
+
+@media (max-width: 768px) {
+  .stillScene { top: 23svh; mask-image: linear-gradient(transparent, #000 24%); }
+  .stillScene img { object-position: right center; }
+  .terminalShortcuts { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.3rem 0.65rem; border-top: 1px solid var(--line); }
+  .terminalShortcuts button { min-height: 2.75rem; font: inherit; }
+}
+
+@media (375px <= width <= 768px) {
+  .terminalLog { height: 8lh; }
 }
 
 @media (841px <= width < 1820px) {

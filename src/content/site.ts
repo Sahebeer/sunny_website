@@ -63,6 +63,7 @@ export type EntryConsole = {
 };
 
 export type WorldCopy = {
+  staticScene: { compact: string; wide: string };
   bootTitle: string;
   bootBody: string;
   bootAction: string;
@@ -130,6 +131,7 @@ export const site = {
     footnote: "The game layer is only the way in. The work stays visible.",
   } satisfies EntryConsole,
   world: {
+    staticScene: { compact: "/images/forecourt-compact.webp", wide: "/images/forecourt-wide.webp" },
     bootTitle: "Sahebjot",
     bootBody: "Explore my work in computer vision and the systems that put models to use.",
     bootAction: "Start",
@@ -289,6 +291,11 @@ export const site = {
     inputLabel: "Terminal command",
     placeholder: "Type help",
     runLabel: "Run",
+    shortcuts: [
+      { label: "Stats", command: "git stats" },
+      { label: "Projects", command: "ls /projects" },
+      { label: "Whoami", command: "whoami" },
+    ],
     help: [
       "ls [path]  ·  List the virtual files",
       "cd [path]  ·  Change directory",

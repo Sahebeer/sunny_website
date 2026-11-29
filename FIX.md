@@ -209,13 +209,13 @@
   Status/Email) to at least WCAG AA (4.5:1).
   - Check: run axe or Lighthouse accessibility; zero contrast failures. Record the score.
 
-- [ ] **F-12 Mobile performance.**
+- [x] **F-12 Mobile performance.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/components/portfolio-scene.tsx`, `src/components/three-portfolio.tsx`, `src/components/lab-client.tsx`, `src/components/portfolio-terminal.tsx`, `src/components/three-portfolio.module.css`, `src/content/site.ts`, `scripts/static-server.mjs`, `public/images/forecourt-{compact,wide}.webp`.
+  - Evaluation performed — Lint/build passed without warnings. Compared both sizes in `review/ranked/F-12/`; checked mobile has zero GLB/HDR requests, static image loads, all three mobile chips work without focusing the input, and standard desktop starts WebGL only after Start. Explicit reduced-motion and low-power scenarios also passed. Lighthouse 13.6.0 JSON reports in the same directory.
+  - Result — Mobile Lighthouse Performance 96 → 100, LCP 754.9984 ms → 902.9536 ms, TBT 213 ms → 49 ms. Both runs exceeded the ≥70 target.
+  - Notes — Lighthouse measures the initial landing navigation, before Start; post-Start scene and command behavior were tested separately. The WebP stills were captured from the portfolio’s own GLBs.
 
   Add a static image fallback for the 3D scene on small
   screens and low-power devices, respect `prefers-reduced-motion`, and lazy-load the 3D

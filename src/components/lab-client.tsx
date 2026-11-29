@@ -1,8 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
-
-const ThreePortfolio = dynamic(() => import("@/components/three-portfolio").then((module) => module.ThreePortfolio), { ssr: false });
+import { ThreePortfolio } from "@/components/three-portfolio";
 
 export function LabClient() {
   return <ThreePortfolio />;
