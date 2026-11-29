@@ -185,6 +185,7 @@
 .projectScreen span, .projectScreen small { display: block; color: var(--muted); font-size: 0.72rem; }
 
 .contactStation { gap: 1.2rem; }
+.contactStation .contentPlate { width: min(100%, 30rem); }
 .serviceExit { display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem 0.85rem; }
 .serviceExit span { padding: 0.4rem 0.55rem; background: var(--portfolio-panel); color: var(--muted); font: 0.72rem var(--font-mono); }
 .gameMount { position: relative; z-index: 3; scroll-margin-top: 5rem; }

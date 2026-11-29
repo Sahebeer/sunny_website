@@ -174,13 +174,13 @@
   - Check: screenshots at both sizes; every object sits on the ground and is either
   fully in frame or deliberately out of frame.
 
-- [ ] **F-09 Contact panel collides with the neon canopy.**
+- [x] **F-09 Contact panel collides with the neon canopy.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/components/three-portfolio.module.css`.
+  - Evaluation performed — Lint/build passed. Compared `review/ranked/F-09/` before/after at 1280×900, 1440×900 and 390×844. Browser verified the panel fit and no overflow.
+  - Result — At 1280×900 the glowing canopy ends beside the panel with a visible gap. At 1440×900 there is more clearance, and at 390×844 the compact contact framing keeps the line out of the panel edge.
+  - Notes — Narrowed the Contact panel only.
 
   Reposition the panel or camera
   so the neon line doesn't run into the panel's edge.
