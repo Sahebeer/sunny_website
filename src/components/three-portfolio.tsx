@@ -374,7 +374,7 @@ export function ThreePortfolio() {
                       <span className={styles.eyebrow}>{item.code} · {item.status}</span>
                       <strong>{item.title}</strong>
                       <span>{item.summary}</span>
-                      <small>{item.metric.value} · {item.metric.label}</small>
+                      <small>{"recognition" in item ? item.recognition : `${item.metric.value} · ${item.metric.label}`}</small>
                     </a>
                   </li>
                 ))}

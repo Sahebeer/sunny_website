@@ -17,6 +17,7 @@ export type Project = {
   problem?: string;
   contributions: string[];
   evidence: string;
+  recognition?: string;
   limits?: string;
 };
 
@@ -102,6 +103,7 @@ export type MiniGameCopy = {
 };
 
 const koraRepository = "https://github.com/Sahebeer/Kora-Hackathon-KJSIT";
+const koraSelection = "One of 45 teams (of 84) selected in KJSIT's SIH 2026 internal round.";
 
 export const site = {
   metadata: {
@@ -204,7 +206,7 @@ export const site = {
       },
       {
         title: "Kora · KJSIT Campus Hackathon 2026",
-        detail: "Built for life cycle assessment in mining and metallurgy. The team was among 45 of 84 selected in KJSIT’s institute round for SIH 2026.",
+        detail: koraSelection,
         link: koraRepository,
         linkLabel: "Kora repository",
       },
@@ -281,7 +283,8 @@ export const site = {
       coverAlt: "Project plate for Kora",
       repository: koraRepository,
       contributions: [],
-      evidence: "Kora was the team’s entry at the KJSIT Campus Hackathon. The team was among 45 of 84 selected in KJSIT’s institute round for Smart India Hackathon 2026.",
+      evidence: koraSelection,
+      recognition: koraSelection,
     },
   ] satisfies Project[],
   terminal: {

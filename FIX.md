@@ -237,13 +237,13 @@
   better).
 
 ### P3 — Copy polish
-- [ ] **F-14 Kora wording.**
+- [x] **F-14 Kora wording.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/content/site.ts`, `src/components/three-portfolio.tsx`.
+  - Evaluation performed — Lint/build passed. Browser checked the exact wording on both Projects and About at 1440×900 and 390×844. Before About screenshots in F-13 and remaining pairs in F-14.
+  - Result — The Projects card, About achievement, and Kora drawer use the same source string.
+  - Notes — Selection wording and counts are owner supplied (F-14).
 
   On both the Projects card and the About page, use:
   "One of 45 teams (of 84) selected in KJSIT's SIH 2026 internal round."
