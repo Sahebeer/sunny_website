@@ -150,8 +150,8 @@ export const site = {
   } satisfies WorldCopy,
   miniGame: {
     modelPath: "/models/car.glb",
-    prompt: "Reached the service exit?",
-    openLabel: "Play lane run",
+    prompt: "Bonus: play a quick mini-game",
+    openLabel: "Play",
     title: "Night shift / lane run",
     body: "Keep the car moving through the service lanes. Use the keyboard or tap a side of the road.",
     scoreLabel: "Score",

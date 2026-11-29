@@ -271,13 +271,13 @@
   Replace "2026" with a month range. Look for real dates in
   git history or project docs; if you can't verify them, mark BLOCKED and ask me.
 
-- [ ] **F-17 Mini-game label.**
+- [x] **F-17 Mini-game label.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/content/site.ts`, `FIX.md`
+  - Evaluation performed — Lint, build with TypeScript and static export, and diff check passed. Captured before and after at 1440×900 and 390×844. Opened and closed the game on both sizes.
+  - Result — The footer shows `Bonus: play a quick mini-game` and a `Play` button.
+  - Notes — Screenshots in `review/ranked/F-17/`.
 
   Replace "Reached the service exit? / Play lane run" with
   "Bonus: play a quick mini-game" and a button labelled "Play".
