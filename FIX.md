@@ -196,13 +196,13 @@
   Adjust the camera so the bus is either fully
   visible or fully out of frame.
 
-- [ ] **F-11 Low-contrast text.**
+- [x] **F-11 Low-contrast text.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/styles/tokens.css`, `src/components/three-portfolio.module.css`.
+  - Evaluation performed — Lint/build passed. Compared Home (F-07), Contact (F-09), and drawer (F-05) with F-11 screenshots at 1440×900 and 390×844. Ran axe-core color-contrast on each view at both sizes and checked each target’s computed color.
+  - Result — Axe contrast rule passed 6/6 with zero violations. Target label colors now exceed 13:1 on their solid backgrounds.
+  - Notes — F-07 separately measured the hero text over the rendered scene.
 
   Raise the contrast of small gray monospace text
   ("Simulated shell", "Reached the service exit?", field labels such as Role/Period/

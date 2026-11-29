@@ -119,7 +119,7 @@
 .stackList { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
 .stackList li { padding: 0.28rem 0.42rem; border: 1px solid var(--line); color: var(--ink); font: 0.68rem var(--font-mono); }
 .terminal { min-width: 0; border: 1px solid var(--line); background: var(--portfolio-ground); color: var(--ink); font-size: 0.78rem; line-height: 1.5; }
-.terminalTop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 0.5rem; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 0.73rem; }
+.terminalTop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 0.5rem; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); color: var(--portfolio-detail); font-size: 0.73rem; }
 .terminalTop strong { color: var(--ink); font-weight: 600; }
 .terminalLog {
   height: 10lh;
@@ -166,7 +166,7 @@
 .contentPlate a:hover { color: var(--signal); }
 .specRows { margin: 0.85rem 0 0; border-top: 1px solid var(--line); }
 .specRows > div { display: grid; grid-template-columns: minmax(6.5rem, 0.34fr) minmax(0, 1fr); gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
-.specRows dt { color: var(--muted); font-size: 0.73rem; }
+.specRows dt { color: var(--portfolio-detail); font-size: 0.73rem; }
 .specRows dd { margin: 0; font-size: 0.89rem; }
 .achievements, .projectList { margin: 0.6rem 0 0; padding: 0; list-style: none; }
 .achievements li { padding: 0.55rem 0; border-top: 1px solid var(--line); }
@@ -187,7 +187,7 @@
 .contactStation { gap: 1.2rem; }
 .contactStation .contentPlate { width: min(100%, 30rem); }
 .serviceExit { display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem 0.85rem; }
-.serviceExit span { padding: 0.4rem 0.55rem; background: var(--portfolio-panel); color: var(--muted); font: 0.72rem var(--font-mono); }
+.serviceExit span { padding: 0.4rem 0.55rem; background: var(--portfolio-panel); color: var(--portfolio-detail); font: 0.72rem var(--font-mono); }
 .gameMount { position: relative; z-index: 3; scroll-margin-top: 5rem; }
 
 .panel {
