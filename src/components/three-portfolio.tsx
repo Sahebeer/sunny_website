@@ -231,28 +231,34 @@ const cameraTargets: Record<Section, { position: [number, number, number]; lookA
   home: { position: [-22, 4.7, 28], lookAt: [0, 2.8, 0] },
   projects: { position: [-15, 4.1, 18], lookAt: [0, 2.2, -0.8] },
   about: { position: [-12.5, 2.4, 18], lookAt: [1.0, 0.9, 5.0] },
-  contact: { position: [4, 8.2, 21], lookAt: [0, 6.7, -3.8] },
+  contact: { position: [14, 4.8, 29], lookAt: [-4.5, 2.1, -1.5] },
 };
+const compactContactCamera = {
+  position: [3, 5.2, 61],
+  lookAt: [1.6, 13, -0.5],
+} as const;
 
 function CameraRig({ view, reducedMotion, pointer }: { view: Section; reducedMotion: boolean; pointer: MutableRefObject<{ x: number; y: number }> }) {
   const { camera, invalidate } = useThree();
   const wideHome = useThree((state) => state.size.width >= 1000) && view === "home";
+  const compactContact = useThree((state) => state.size.width <= 700) && view === "contact";
   const lookAt = useRef(new THREE.Vector3(...cameraTargets.home.lookAt));
   useEffect(() => {
-    const target = cameraTargets[view];
+    const target = compactContact ? compactContactCamera : cameraTargets[view];
+    const [cameraX, cameraY, cameraZ] = target.position;
     const [x, y, z] = target.lookAt;
     // Aim higher on wide Home layouts to leave the forecourt below the terminal.
     const lookY = y + (wideHome ? 3.5 : 0);
     if (reducedMotion) {
-      camera.position.set(...target.position);
+      camera.position.set(cameraX, cameraY, cameraZ);
       lookAt.current.set(x, lookY, z);
       camera.lookAt(lookAt.current);
       invalidate();
       return;
     }
-    gsap.to(camera.position, { x: target.position[0], y: target.position[1], z: target.position[2], duration: 1.5, ease: "power3.inOut", overwrite: true });
+    gsap.to(camera.position, { x: cameraX, y: cameraY, z: cameraZ, duration: 1.5, ease: "power3.inOut", overwrite: true });
     gsap.to(lookAt.current, { x, y: lookY, z, duration: 1.5, ease: "power3.inOut", overwrite: true });
-  }, [camera, invalidate, reducedMotion, view, wideHome]);
+  }, [camera, compactContact, invalidate, reducedMotion, view, wideHome]);
   useFrame(() => camera.lookAt(lookAt.current.x + (reducedMotion ? 0 : pointer.current.x * 0.18), lookAt.current.y + (reducedMotion ? 0 : pointer.current.y * 0.18), lookAt.current.z));
   return null;
 }

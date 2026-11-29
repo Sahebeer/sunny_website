@@ -160,13 +160,13 @@
   - Check: screenshot; no visible edges, and text contrast stays ≥ 4.5:1.
 
 ### P2 — Visual bugs and accessibility
-- [ ] **F-08 Contact scene glitches.**
+- [x] **F-08 Contact scene glitches.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/components/three-portfolio.tsx`.
+  - Evaluation performed — Lint/build passed after fixing a TypeScript tuple error. Inspected `review/ranked/F-08/` before/after at 1440×900 and 390×844.
+  - Result — The wider, lower desktop camera frames the camper below the roof with the barrier, vending machine, and robot bases above the bottom edge. The separate mobile frame keeps the low car silhouette and leaves most props behind the content panel.
+  - Notes — The desk camera now aims left so the ground objects appear to the right of the Contact panel. No GLB position or asset files changed.
 
   Fix the VW bus appearing on top of the canopy roof,
   the floating barrier, and the robot and vending machine cut off at the bottom. Adjust
