@@ -359,7 +359,8 @@ function ProjectScreen({ project, index, onOpen }: { project: Project; index: nu
   return (
     <Html position={[(-3.5 + index * 3.5) * 0.82, 2.15, -1.5 - 1.42 * 0.82]} transform distanceFactor={7}>
       <a className={styles.projectScreen} href={routeUrl("projects", project.slug)} onClick={(event) => onOpen(event, project.slug)} tabIndex={-1}>
-        <span>{project.code}</span><strong>{project.title}</strong><small>{project.metric.value}</small>
+        <span>{project.code}</span><strong>{project.title}</strong>
+        {(project.metric.signLines ?? [project.metric.value]).map((line) => <small key={line}>{line}</small>)}
       </a>
     </Html>
   );

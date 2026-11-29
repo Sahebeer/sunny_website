@@ -47,7 +47,7 @@ export const site = {
     },
     evidence: {
       label: 'STRONGEST EVIDENCE',
-      title: 'AgriNexus: 97.65% validation accuracy, 42.86% on PlantDoc field images',
+      title: `AgriNexus: ${evaluation.validationAccuracy.display} validation accuracy, ${evaluation.fieldAccuracy.display} on PlantDoc field images`,
       detail:
         'ConvNeXt and MobileNetV3 plant disease pipeline. Overlap between the training images and the PlantDoc field-image evaluation is unverified.',
     },
@@ -178,4 +178,6 @@ export const site = {
     line: 'Engine off. See you at the next build.',
   },
 };
+
+import { agrinexusMetrics as evaluation } from './agrinexus-metrics';
 

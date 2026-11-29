@@ -9,7 +9,7 @@ export const agrinexus = {
   status: 'CHECKED',
   oneLiner: 'ConvNeXt plant disease classifier with a reject-non-leaf gate.',
   evidenceLine:
-    '97.65% peak validation accuracy (88.62% peak macro-F1 across 61 classes), 42.86% on PlantDoc field images, and 9/9 non-leaf test images rejected. PlantDoc training overlap is unverified.',
+    `${evaluation.validationAccuracy.display} peak validation accuracy, ${evaluation.fieldAccuracy.display} on PlantDoc field images, and ${evaluation.nonLeafRejection.display} non-leaf samples rejected. PlantDoc training overlap is unverified.`,
   problem:
     'Classifiers trained on lab photos fail on real field photos and confidently misclassify non-leaf images.',
   underTheHood: [
@@ -47,18 +47,18 @@ export const agrinexus = {
   resultsTable: [
     {
       metric: 'Disease Classifier Validation Accuracy',
-      value: '97.65%',
+      value: `${evaluation.validationAccuracy.display} / ${evaluation.fieldAccuracy.display} (PlantDoc field images)`,
       context: 'Peak validation accuracy (61-class, in-distribution, PlantDoc + PlantVillage)',
     },
     {
       metric: 'Disease Classifier Validation Macro-F1',
-      value: '88.62%',
+      value: evaluation.validationMacroF1.display,
       context: 'Best validation macro-F1 across 61 classes (in-distribution)',
     },
     {
       metric: 'Two-Stage Non-Leaf Rejection Test',
-      value: '9 / 9 rejected',
-      context: 'Two-stage pipeline rejected all 9 non-leaf test images (small test, N=9)',
+      value: `${evaluation.nonLeafRejection.display} rejected`,
+      context: 'Small sample from the folder also configured as a training background source',
     },
     {
       metric: 'Crop Recommender Validation Accuracy',
@@ -72,15 +72,15 @@ export const agrinexus = {
     },
     {
       metric: 'PlantDoc Field-Image Evaluation',
-      value: '42.86% acc / 14.84% macro-F1',
+      value: `${evaluation.fieldAccuracy.display} acc / ${evaluation.fieldMacroF1.display} macro-F1`,
       context: 'Unmapped categories were excluded. Training overlap is unverified.',
     },
   ],
   dynoVsRoad: {
     dynoLabel: 'Dyno Number (In-Distribution Validation)',
-    dynoValue: 97.65,
+    dynoValue: Number.parseFloat(evaluation.validationAccuracy.display),
     roadLabel: 'PlantDoc Field-Image Evaluation',
-    roadValue: 42.86,
+    roadValue: Number.parseFloat(evaluation.fieldAccuracy.display),
     disclaimer:
       'The validation and PlantDoc field-image evaluations used different class coverage. Training overlap with the PlantDoc images is unverified.',
   },
@@ -120,7 +120,7 @@ export const agrinexus = {
     ],
   },
   knownLimits: [
-    '42.86% accuracy / 14.84% macro-F1 on PlantDoc field images. Training overlap is unverified.',
+    `${evaluation.fieldAccuracy.display} accuracy / ${evaluation.fieldMacroF1.display} macro-F1 on PlantDoc field images. Training overlap is unverified.`,
     'Mandi prices are a static seeded catalog rather than a live commodity feed.',
     'Sub-field zones, barren-land segmentation, and Sentinel-1 SAR forecasting are synthetic demo layers explicitly labelled "[demo layer]".',
     'Runs locally/containerized via Docker Compose; not deployed at production scale.',
@@ -128,4 +128,6 @@ export const agrinexus = {
   whatsNext:
     'Verify the PlantDoc split, map unaligned taxonomy classes, and test non-leaf rejection on a larger image set.',
 };
+
+import { agrinexusMetrics as evaluation } from '../agrinexus-metrics';
 

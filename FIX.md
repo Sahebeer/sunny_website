@@ -26,13 +26,13 @@
   "external" from the site until I re-run a clean evaluation.
   - Check: grep the site for "external" and confirm every use is accurate.
 
-- [ ] **F-02 Single source of truth for metrics.**
+- [x] **F-02 Single source of truth for metrics.**
 
-  - Status — TODO
-  - Files changed — Pending
-  - Evaluation performed — Pending
-  - Result — Pending
-  - Notes — Pending
+  - Status — DONE
+  - Files changed — `src/content/agrinexus-metrics.ts`, `src/content/site.ts`, `src/content/site.js`, `src/content/projects/agrinexus.js`, `src/components/three-portfolio.tsx`.
+  - Evaluation performed — Asserted exact values against `AgriNexus/colab_trained/epoch_log.csv` (accuracy epoch 18; macro-F1 epoch 16) and `AgriNexus/ml/disease/eval_report.json` (class count, PlantDoc metrics, and non-leaf rejection), pinned at `c17fa00bc6e477bae798087293b946d5e802639c`. Lint/build passed. Browser assertions and before/after Home, Projects and drawer captures at both sizes are in `review/ranked/F-02/`.
+  - Result — The five display literals appear only in the metrics file under `src/`. Home, both terminal paths, the card, pump sign, and drawer pair the accuracy figures. The drawer distinguishes the two peak epochs.
+  - Notes — `ml/disease/config.yaml` and `ml/disease/dataset.py` also use the sample folder as a training background source, so the displayed 9/9 is labelled a small check with that caveat in the drawer. Archived generated exports outside the live source retain their historical text.
 
   Create one data file (e.g.
   `lib/metrics.ts`) holding the AgriNexus metrics, each with its source path:

@@ -1,3 +1,5 @@
+import { agrinexusMetrics as evaluation } from "./agrinexus-metrics";
+
 export type Project = {
   slug: string;
   code: string;
@@ -7,7 +9,7 @@ export type Project = {
   role: string;
   status: string;
   stack: string[];
-  metric: { label: string; value: string };
+  metric: { label: string; value: string; signLines?: string[] };
   featured: boolean;
   cover: string;
   coverAlt: string;
@@ -220,7 +222,11 @@ export const site = {
       role: "ML pipeline and backend · team of two",
       status: "Containerized prototype",
       stack: ["PyTorch", "FastAPI", "Next.js", "PostgreSQL", "Docker Compose"],
-      metric: { label: "Validation accuracy", value: "97.65%" },
+      metric: {
+        label: "Validation / PlantDoc field accuracy",
+        value: `${evaluation.validationAccuracy.display} / ${evaluation.fieldAccuracy.display}`,
+        signLines: [`Val ${evaluation.validationAccuracy.display}`, `Field ${evaluation.fieldAccuracy.display}`],
+      },
       featured: true,
       cover: "ledgerline",
       coverAlt: "Project plate for AgriNexus",
@@ -232,8 +238,8 @@ export const site = {
         "Built the FastAPI service for both PyTorch models and containerized it alongside Next.js and PostgreSQL.",
         "Integrated weather, soil, and Sentinel-2 NDVI data with a crop recommender and field-aware advisory.",
       ],
-      evidence: "Peak validation accuracy was 97.65%, with 88.62% macro-F1 across 61 classes. The pipeline rejected all nine images in a small non-leaf test.",
-      limits: "The PlantDoc field-image evaluation reported 42.86% accuracy and 14.84% macro-F1, with some classes excluded because they did not map to the model taxonomy. Overlap with the training images is unverified. The non-leaf rejection test covered nine images.",
+      evidence: `Peak validation accuracy was ${evaluation.validationAccuracy.display}; PlantDoc field-image accuracy was ${evaluation.fieldAccuracy.display}. Peak validation macro-F1 was ${evaluation.validationMacroF1.display} at a different epoch (${evaluation.classCount.value} model classes). PlantDoc field-image macro-F1 was ${evaluation.fieldMacroF1.display}. The small non-leaf check rejected ${evaluation.nonLeafRejection.display} supplied samples.`,
+      limits: "The PlantDoc evaluation excluded classes that did not map to the model taxonomy. Overlap with training images is unverified. The non-leaf check uses the sample folder also configured as a source of training background images.",
     },
     {
       slug: "ecosnap",
@@ -309,12 +315,12 @@ export const site = {
     terminalStatus: "PlantDoc split unverified",
     prompt: "agrinexus>",
     terminalLines: [
-      "validation: 61 classes",
-      "validation accuracy: 97.65%",
-      "validation macro-F1: 88.62%",
-      "PlantDoc field-image accuracy: 42.86%",
-      "PlantDoc field-image macro-F1: 14.84%",
-      "non-leaf rejection: 9/9 (small test)",
+      `validation: ${evaluation.classCount.value} classes`,
+      `validation accuracy: ${evaluation.validationAccuracy.display}`,
+      `PlantDoc field-image accuracy: ${evaluation.fieldAccuracy.display}`,
+      `validation macro-F1: ${evaluation.validationMacroF1.display}`,
+      `PlantDoc field-image macro-F1: ${evaluation.fieldMacroF1.display}`,
+      `non-leaf rejection: ${evaluation.nonLeafRejection.display} (small check)`,
     ],
     wallLabel: "Project wall / small systems",
     wallNote: "Applied AI and hackathon projects.",
