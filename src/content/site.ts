@@ -13,6 +13,7 @@ export type Project = {
   featured: boolean;
   cover: string;
   coverAlt: string;
+  sceneThumbnail?: string;
   repository: string;
   problem?: string;
   contributions: string[];
@@ -143,7 +144,7 @@ export const site = {
     nav: { home: "Home", projects: "Projects", about: "About", contact: "Contact" },
     projectsTitle: "Project bay",
     projectsNote: "Applied ML projects in crop disease detection, waste verification and life cycle assessment.",
-    aboutTitle: "Operator notes",
+    aboutTitle: "Readme.md",
     contactTitle: "Open channel",
     contactNote: "I’m open to internships and full-time roles in applied AI and machine learning.",
     modelCreditsLabel: "3D credits",
@@ -189,6 +190,14 @@ export const site = {
       "I’m a final-year IT student in Mumbai. I work across model training, evaluation, and the backend services that put models to use.",
       "I’m interested in what happens outside the training set: when a model should reject an input, what a validation score misses, and which checks can run locally.",
     ],
+    workflow: {
+      title: "Model workflow",
+      steps: [
+        { label: "Train", tool: "PyTorch" },
+        { label: "Evaluate", tool: "scikit-learn" },
+        { label: "Serve", tool: "FastAPI" },
+      ],
+    },
     education: {
       degree: "B.Tech in Information Technology",
       institution: "K. J. Somaiya Institute of Technology",
@@ -236,6 +245,7 @@ export const site = {
       featured: true,
       cover: "ledgerline",
       coverAlt: "Project plate for AgriNexus",
+      sceneThumbnail: "/images/project-agrinexus.webp",
       repository: "https://github.com/Sahebeer/AgriNexus",
       problem: "A classifier trained on lab-style images struggled with field photos and could return a disease prediction for an image without a leaf.",
       contributions: [
@@ -260,6 +270,7 @@ export const site = {
       featured: true,
       cover: "fieldnote",
       coverAlt: "Project plate for EcoSnap",
+      sceneThumbnail: "/images/project-ecosnap.webp",
       repository: "https://github.com/Sahebeer/EcoSnapp",
       problem: "A photo-based rewards system needs to handle duplicate, edited, generated, and irrelevant submissions before it issues points.",
       contributions: [
@@ -283,6 +294,7 @@ export const site = {
       featured: false,
       cover: "signal-api",
       coverAlt: "Project plate for Kora",
+      sceneThumbnail: "/images/project-kora.webp",
       repository: koraRepository,
       contributions: [],
       evidence: koraSelection,

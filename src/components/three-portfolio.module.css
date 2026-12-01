@@ -183,10 +183,70 @@
 .projectList a > span:not(.eyebrow) { color: var(--muted); font-size: 0.9rem; }
 .projectList small { color: var(--muted); font: 0.68rem var(--font-mono); }
 .projectList a:hover strong, .projectList a:focus-visible strong { color: var(--signal); }
-.projectScreen { display: block; width: 8rem; padding: 0.55rem; border: 1px solid var(--line); border-top: 2px solid var(--signal); background: var(--portfolio-panel); color: var(--ink); cursor: pointer; text-align: left; text-decoration: none; }
-.projectScreen:hover { color: var(--signal); }
-.projectScreen strong { display: block; margin: 0.25rem 0; font: 600 1rem var(--font-space-grotesk); }
-.projectScreen span, .projectScreen small { display: block; color: var(--muted); font-size: 0.72rem; }
+.projectList a:has(.projectThumbnail) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.75rem; }
+.projectList a:has(.projectThumbnail) > :not(.projectThumbnail) { grid-column: 1; }
+.projectThumbnail {
+  grid-area: 1 / 2 / span 4;
+  align-self: center;
+  width: clamp(3.5rem, 16vw, 5.5rem);
+  height: auto;
+  border: 1px solid var(--line);
+}
+.station > .sceneMarkerLayer { position: fixed; z-index: 1; inset: 0; pointer-events: none; }
+.projectScreen {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--portfolio-panel) 91%, transparent);
+  color: var(--ink);
+  font: 600 0.83rem var(--font-space-grotesk);
+  cursor: pointer;
+  pointer-events: auto;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+.projectScreen::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 0.65rem;
+  background: var(--line);
+  content: "";
+}
+.projectScreen:hover, .projectScreen:focus-visible { border-color: var(--signal); background: var(--portfolio-panel); }
+.projectScreen span { color: var(--signal); font: 0.75rem var(--font-mono); }
+
+.workflowInline { display: none; margin-block: 1rem; }
+.workflowInline[data-still] { display: block; }
+.workflowMarker { position: relative; width: 19.5rem; }
+.workflowMarker::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: clamp(1.5rem, 4vh, 2.7rem);
+  background: var(--signal);
+  content: "";
+}
+.workflowPlate {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--signal);
+  background: color-mix(in srgb, var(--portfolio-panel) 94%, transparent);
+}
+.workflowPlate h3 { margin: 0 0 0.65rem; color: var(--signal); font: 600 0.72rem var(--font-mono); }
+.workflowPlate ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem; margin: 0; padding: 0; list-style: none; }
+.workflowPlate li { position: relative; min-width: 0; }
+.workflowPlate li + li::before { position: absolute; top: 0.5rem; left: -0.72rem; width: 0.45rem; height: 1px; background: var(--line); content: ""; }
+.workflowPlate strong, .workflowPlate span { display: block; }
+.workflowPlate strong { font: 600 0.87rem var(--font-space-grotesk); }
+.workflowPlate span { margin-top: 0.18rem; color: var(--portfolio-detail); font: 0.69rem var(--font-mono); }
 
 .contactStation { align-content: start; gap: 1.2rem; }
 .contactStation .contentPlate { width: min(100%, 30rem); }
@@ -216,7 +276,8 @@
 .panel .action:last-child { margin-top: 0.5rem; }
 
 @media (max-width: 1199px) {
-  .projectScreen { display: none; }
+  .projectScreen, .workflowMarker { display: none; }
+  .workflowInline { display: block; }
 }
 
 @media (max-width: 840px) {
@@ -234,7 +295,7 @@
   .terminalLog { height: 8lh; }
 }
 
-@media (841px <= width < 1820px) {
+@media (min-width: 841px) {
   .projectsStation .contentPlate { width: min(100%, 28rem); justify-self: end; }
 }
 
@@ -274,5 +335,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bootProgress b { transition: none; }
+  .bootProgress b, .projectScreen { transition: none; }
 }

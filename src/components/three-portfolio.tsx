@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { site, type Project } from "@site";
+import { ModelWorkflow } from "./model-workflow";
 import { PortfolioTerminal } from "./portfolio-terminal";
 import styles from "./three-portfolio.module.css";
 
@@ -37,11 +38,12 @@ function routeUrl(view: Section, project: string | null = null) {
   return `${window.location.pathname}${query ? `?${query}` : ""}`;
 }
 
-function AboutContent() {
+function AboutContent({ showStill }: { showStill: boolean }) {
   return (
     <div className={styles.contentPlate}>
       <h2 id="about-title">{world.aboutTitle}</h2>
       {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      <div className={styles.workflowInline} data-still={showStill || undefined}><ModelWorkflow /></div>
       <h3>Education</h3>
       <p><strong>{about.education.degree}</strong><br />{about.education.institution} · {about.education.dates}<br />{about.education.details}</p>
       <h3>Technical skills</h3>
@@ -149,6 +151,8 @@ export function ThreePortfolio() {
   const [hidden, setHidden] = useState(false);
   const sectionRefs = useRef<Partial<Record<Section, HTMLElement | null>>>({});
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const projectMarkerLayerRef = useRef<HTMLDivElement>(null!);
+  const aboutMarkerLayerRef = useRef<HTMLDivElement>(null!);
   const openerRef = useRef<HTMLElement | null>(null);
   const gameSentinelRef = useRef<HTMLDivElement>(null);
   const gameSectionRef = useRef<HTMLDivElement>(null);
@@ -325,6 +329,7 @@ export function ThreePortfolio() {
             pointer={pointer}
             onReady={markReady}
             onProgress={setProgress}
+            markerLayer={view === "about" ? aboutMarkerLayerRef : projectMarkerLayerRef}
             projectHref={(slug) => routeUrl("projects", slug)}
             onProjectOpen={openProject}
           />
@@ -377,15 +382,20 @@ export function ThreePortfolio() {
                       <strong>{item.title}</strong>
                       <span>{item.summary}</span>
                       <small>{"recognition" in item ? item.recognition : `${item.metric.value} · ${item.metric.label}`}</small>
+                      {showStill && item.sceneThumbnail && (
+                        <Image className={styles.projectThumbnail} src={item.sceneThumbnail} width={196} height={136} alt="" unoptimized />
+                      )}
                     </a>
                   </li>
                 ))}
               </ul>
             </div>
+            <div ref={projectMarkerLayerRef} className={styles.sceneMarkerLayer} />
           </section>
 
           <section className={`${styles.station} ${styles.aboutStation}`} ref={(element) => { sectionRefs.current.about = element; }} tabIndex={-1} aria-labelledby="about-title">
-            <AboutContent />
+            <AboutContent showStill={showStill} />
+            <div ref={aboutMarkerLayerRef} className={styles.sceneMarkerLayer} />
           </section>
 
           <section className={`${styles.station} ${styles.contactStation}`} ref={(element) => { sectionRefs.current.contact = element; }} tabIndex={-1} aria-labelledby="contact-title">

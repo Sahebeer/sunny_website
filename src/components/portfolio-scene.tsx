@@ -5,8 +5,9 @@ import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from "@re
 import { Environment, Html, MeshReflectorMaterial, Preload, useGLTF, useProgress } from "@react-three/drei";
 import gsap from "gsap";
 import * as THREE from "three";
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type MutableRefObject } from "react";
-import { site, type Project } from "@site";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type MutableRefObject, type RefObject } from "react";
+import { site } from "@site";
+import { ModelWorkflow } from "./model-workflow";
 import styles from "./three-portfolio.module.css";
 
 type Section = keyof typeof site.world.nav;
@@ -24,9 +25,15 @@ function normalizeTextureChannels(material: THREE.Material) {
   });
 }
 
-function Model({ path, name, ...props }: { path: string; name: string; position?: [number, number, number]; rotation?: [number, number, number]; scale?: number }) {
+function Model({ path, name, ...props }: {
+  path: string;
+  name: string;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  scale?: number;
+}) {
   const { scene } = useGLTF(path);
-  const clone = useMemo(() => {
+  const model = useMemo(() => {
     const next = scene.clone(true);
     next.name = name;
     next.traverse((object) => {
@@ -55,90 +62,65 @@ function Model({ path, name, ...props }: { path: string; name: string; position?
     });
     return next;
   }, [name, scene]);
-  return <primitive object={clone} {...props} />;
+  return <primitive object={model} {...props} />;
 }
 
-function ImportedAsset({ path, targetSize, position, rotation = [0, 0, 0], active, reducedMotion }: { path: string; targetSize: number; position: [number, number, number]; rotation?: [number, number, number]; active: boolean; reducedMotion: boolean }) {
-  const { scene } = useGLTF(path);
-  const groupRef = useRef<THREE.Group>(null);
-  const [positionX, positionY, positionZ] = position;
-  const [rotationX, rotationY, rotationZ] = rotation;
-  const entryPosition = useMemo<[number, number, number]>(() => [positionX, positionY - 0.28, positionZ + 0.2], [positionX, positionY, positionZ]);
-  const entryRotation = useMemo<[number, number, number]>(() => [rotationX + 0.04, rotationY - 0.12, rotationZ], [rotationX, rotationY, rotationZ]);
-  const exitPosition = useMemo<[number, number, number]>(() => [positionX - 4.4, positionY + 0.08, positionZ + 2], [positionX, positionY, positionZ]);
-  const exitRotation = useMemo<[number, number, number]>(() => [rotationX + 0.02, rotationY + 0.26, rotationZ - 0.03], [rotationX, rotationY, rotationZ]);
-  const clone = useMemo(() => {
-    const next = scene.clone(true);
-    const bounds = new THREE.Box3().setFromObject(next);
+function ProjectCar({ active, showPreview, reducedMotion, ...previews }: ProjectPreviewProps & {
+  active: boolean;
+  showPreview: boolean;
+  reducedMotion: boolean;
+}) {
+  const { scene } = useGLTF("/models/extra_glbs/free_sci-fi_vehicle_007_-_public_domain_cc0.glb");
+  const { model, materials } = useMemo(() => {
+    const model = scene.clone(true);
+    const bounds = new THREE.Box3().setFromObject(model);
     const size = bounds.getSize(new THREE.Vector3());
     const center = bounds.getCenter(new THREE.Vector3());
-    next.position.sub(center);
-    next.scale.setScalar(targetSize / Math.max(size.x, size.z, 0.001));
-    const normalizedBounds = new THREE.Box3().setFromObject(next);
-    next.position.y -= normalizedBounds.min.y;
-    next.traverse((object) => {
+    const scale = 4.2 / Math.max(size.x, size.z, 0.001);
+    const normalized = new THREE.Group();
+    normalized.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+    normalized.scale.setScalar(scale);
+    normalized.add(model);
+
+    const materials: THREE.Material[] = [];
+    model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       object.castShadow = true;
       object.receiveShadow = true;
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
-      const animatedMaterials = materials.map((material) => {
-        if (!(material instanceof THREE.Material)) return material;
+      const source = Array.isArray(object.material) ? object.material : [object.material];
+      const copies = source.map((material) => {
         const copy = material.clone();
         copy.transparent = true;
-        copy.opacity = 1;
+        copy.opacity = 0;
         normalizeTextureChannels(copy);
+        materials.push(copy);
         return copy;
       });
-      object.material = Array.isArray(object.material) ? animatedMaterials : animatedMaterials[0];
+      object.material = Array.isArray(object.material) ? copies : copies[0];
     });
-    return next;
-  }, [scene, targetSize]);
+    return { model: normalized, materials };
+  }, [scene]);
+  const position = useForecourtPosition(active ? projectsPrototypePosition : parkedPrototypePosition, reducedMotion, parkedPrototypePosition);
+
+  useEffect(() => () => {
+    materials.forEach((material) => material.dispose());
+  }, [materials]);
+
   useLayoutEffect(() => {
-    const group = groupRef.current;
-    if (!group) return;
-    const setOpacity = (opacity: number) => {
-      clone.traverse((object) => {
-        if (!(object instanceof THREE.Mesh)) return;
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        materials.forEach((material) => {
-          if (material instanceof THREE.Material) material.opacity = opacity;
-        });
-      });
-    };
     if (reducedMotion) {
-      group.position.set(...(active ? position : exitPosition));
-      group.rotation.set(...(active ? rotation : exitRotation));
-      group.scale.setScalar(active ? 1 : 0.72);
-      setOpacity(active ? 1 : 0);
+      gsap.set(materials, { opacity: Number(active) });
       return;
     }
-    const tween = gsap.timeline();
-    if (active) {
-      gsap.set(group.position, { x: entryPosition[0], y: entryPosition[1], z: entryPosition[2] });
-      gsap.set(group.rotation, { x: entryRotation[0], y: entryRotation[1], z: entryRotation[2] });
-      gsap.set(group.scale, { x: 0.9, y: 0.9, z: 0.9 });
-      setOpacity(0);
-      tween.to(group.position, { x: position[0], y: position[1], z: position[2], duration: 0.9, ease: "power3.out" }, 0);
-      tween.to(group.rotation, { x: rotation[0], y: rotation[1], z: rotation[2], duration: 0.9, ease: "power2.out" }, 0);
-      tween.to(group.scale, { x: 1, y: 1, z: 1, duration: 0.8, ease: "back.out(1.2)" }, 0.08);
-      const opacity = { value: 0 };
-      tween.to(opacity, { value: 1, duration: 0.55, ease: "power2.out", onUpdate: () => setOpacity(opacity.value) }, 0.14);
-    } else {
-      tween.to(group.position, { x: position[0] - 0.5, y: position[1] + 0.16, z: position[2] + 0.28, duration: 0.24, ease: "power2.out" }, 0);
-      tween.to(group.position, { x: exitPosition[0], y: exitPosition[1], z: exitPosition[2], duration: 1.22, ease: "power3.in" }, 0.22);
-      tween.to(group.rotation, { x: exitRotation[0], y: exitRotation[1], z: exitRotation[2], duration: 1.34, ease: "power2.inOut" }, 0);
-      tween.to(group.scale, { x: 0.84, y: 0.84, z: 0.84, duration: 1.34, ease: "power2.in" }, 0.04);
-      const opacity = { value: 1 };
-      tween.to(opacity, { value: 0, duration: 0.46, ease: "power2.in", onUpdate: () => setOpacity(opacity.value) }, 1.02);
-    }
-    return () => { tween.kill(); };
-  }, [active, clone, entryPosition, entryRotation, exitPosition, exitRotation, position, reducedMotion, rotation]);
-  const [initialTransform] = useState(() => ({
-    position: active ? entryPosition : exitPosition,
-    rotation: active ? entryRotation : exitRotation,
-    scale: active ? 0.9 : 0.78,
-  }));
-  return <group ref={groupRef} position={initialTransform.position} rotation={initialTransform.rotation} scale={initialTransform.scale}><primitive object={clone} /></group>;
+    const fade = gsap.to(materials, { opacity: Number(active), duration: 0.45, ease: "power2.out" });
+    return () => { fade.kill(); };
+  }, [active, materials, reducedMotion]);
+
+  return (
+    <group {...position}>
+      <group rotation-y={-Math.PI * 0.5}><primitive object={model} /></group>
+      {showPreview && <ProjectPreview slug="kora" position={[0, 1.55, 0]} {...previews} />}
+    </group>
+  );
 }
 
 function Snow() {
@@ -182,7 +164,7 @@ function Ground() {
   );
 }
 
-function LightRig({ reducedMotion }: { reducedMotion: boolean }) {
+function LightRig({ reducedMotion, projects }: { reducedMotion: boolean; projects: boolean }) {
   const coldLeft = useRef<THREE.RectAreaLight>(null);
   const coldRight = useRef<THREE.RectAreaLight>(null);
   const warm = useRef<THREE.PointLight>(null);
@@ -195,12 +177,12 @@ function LightRig({ reducedMotion }: { reducedMotion: boolean }) {
     if (coldRight.current) coldRight.current.intensity = 7 * (elapsed.current > 1.1 ? 1 : 0.35);
     if (warm.current) warm.current.intensity = 1.6 * (elapsed.current > 1.5 ? 1 : 0.2);
   });
-  return <><ambientLight intensity={0.72} color="#b6d3d8" /><directionalLight color="#c4e8ed" intensity={8} position={[-6, 9, 10]} /><rectAreaLight ref={coldLeft} color="#bcecff" intensity={24} width={9} height={1.2} position={[-3.8, 6.4, -0.2]} rotation={[-Math.PI / 2, 0, 0]} /><rectAreaLight ref={coldRight} color="#d5f5ff" intensity={22} width={9} height={1.2} position={[4.4, 6.4, -0.2]} rotation={[-Math.PI / 2, 0, 0]} /><pointLight ref={warm} color="#ff6338" intensity={5} distance={16} position={[0, 6.5, -4.3]} /><pointLight color="#b7e5ee" intensity={16} distance={24} position={[-5, 3.5, 8]} /></>;
+  return <><ambientLight intensity={0.72} color="#b6d3d8" /><directionalLight color="#c4e8ed" intensity={projects ? 6.2 : 8} position={[-6, 9, 10]} /><rectAreaLight ref={coldLeft} color="#bcecff" intensity={24} width={9} height={1.2} position={[-3.8, 6.4, -0.2]} rotation={[-Math.PI / 2, 0, 0]} /><rectAreaLight ref={coldRight} color="#d5f5ff" intensity={22} width={9} height={1.2} position={[4.4, 6.4, -0.2]} rotation={[-Math.PI / 2, 0, 0]} /><pointLight ref={warm} color="#ff6338" intensity={5} distance={16} position={[0, 6.5, -4.3]} /><pointLight color="#b7e5ee" intensity={16} distance={24} position={[-5, 3.5, 8]} /></>;
 }
 
 const cameraTargets: Record<Section, { position: [number, number, number]; lookAt: [number, number, number] }> = {
   home: { position: [-22, 4.7, 28], lookAt: [0, 2.8, 0] },
-  projects: { position: [-15, 4.1, 18], lookAt: [0, 2.2, -0.8] },
+  projects: { position: [-18, 4.5, 23], lookAt: [1.7, 2.28, 0.4] },
   about: { position: [-12, 2.65, 14], lookAt: [-0.5, 1.2, 5] },
   contact: { position: [14, 4.8, 29], lookAt: [-4.5, 2.1, -1.5] },
 };
@@ -208,6 +190,9 @@ const compactContactCamera = {
   position: [3, 5.2, 61],
   lookAt: [1.6, 13, -0.5],
 } as const;
+const carPosition: THREE.Vector3Tuple = [2.25, 0.12, 6];
+// The car body sits behind the GLB's origin. Align the callout above its roof.
+const carWorkflowPosition: THREE.Vector3Tuple = [carPosition[0] - 0.79, carPosition[1] + 2.43, carPosition[2] + 1.98];
 
 function CameraRig({ view, reducedMotion, pointer }: { view: Section; reducedMotion: boolean; pointer: MutableRefObject<{ x: number; y: number }> }) {
   const { camera, invalidate } = useThree();
@@ -234,47 +219,139 @@ function CameraRig({ view, reducedMotion, pointer }: { view: Section; reducedMot
   return null;
 }
 
-function Forecourt() {
-  const [jet, camper, machine, barrier, serviceUnit] = useGLTF(
-    ["apron", "camper", "vend", "lane-barrier", "service-unit"].map(name => `/models/forecourt/${name}.glb`),
-    "/draco/",
-  );
+type Point = [number, number, number];
+
+const forecourtOrigin: Point = [0, 0, 0];
+const projectsApronPosition: Point = [5.2, 0, 0];
+const parkedMechPosition: Point = [-5.45, 0, -0.2];
+const projectsMechPosition: Point = [-8.65, 0, 4];
+const parkedVendingPosition: Point = [5.45, 0, -1.15];
+const projectsVendingPosition: Point = [-5.8, 0, 4.9];
+const parkedPrototypePosition: Point = [-3.6, -0.32, 3.05];
+const projectsPrototypePosition: Point = [-1.25, -0.32, 4.3];
+const projectsPorschePosition: Point = [0.4, -0.08, 6.35];
+const forecourtMoveSeconds = 0.55;
+const porscheMoveSeconds = 0.8;
+
+type ProjectPreviewProps = Pick<PortfolioSceneProps, "markerLayer" | "projectHref" | "onProjectOpen">;
+
+function useForecourtPosition(target: Point, reducedMotion: boolean, start = target, duration = forecourtMoveSeconds) {
+  const ref = useRef<THREE.Group>(null);
+  const [initialPosition] = useState(reducedMotion ? target : start);
+
+  useLayoutEffect(() => {
+    if (!ref.current) return;
+    const [x, y, z] = target;
+    if (reducedMotion) {
+      ref.current.position.set(x, y, z);
+      return;
+    }
+    const move = gsap.to(ref.current.position, { x, y, z, duration, ease: "power2.inOut" });
+    return () => { move.kill(); };
+  }, [duration, reducedMotion, target]);
+
+  return { ref, position: initialPosition };
+}
+
+function Porsche({ view, reducedMotion }: { view: Section; reducedMotion: boolean }) {
+  const target = view === "projects" ? projectsPorschePosition : carPosition;
+  const position = useForecourtPosition(target, reducedMotion, carPosition, porscheMoveSeconds);
   return (
-    <group position-y={-0.57} dispose={null}>
-      <primitive object={jet.scene} position={[17, 0, -8]} rotation-y={0.94} />
-      <primitive object={camper.scene} position={[-3.4, 0, -10.4]} rotation-y={0.35} scale={0.88} />
-      <primitive object={machine.scene} position={[5.45, 0, -1.15]} rotation-y={-1.72} />
-      <primitive object={barrier.scene} position={[8.8, 0, -3.4]} rotation-y={0.45} />
-      <primitive object={serviceUnit.scene} position={[-5.45, 0, -0.2]} rotation-y={-0.45} />
+    <group {...position}>
+      <Model path="/models/car.glb" name="car" rotation={[0, -0.38, 0]} scale={1.05} />
     </group>
   );
 }
 
-function Scene({ view, reducedMotion, pointer, onReady }: { view: Section; reducedMotion: boolean; pointer: MutableRefObject<{ x: number; y: number }>; onReady: () => void }) {
-  const [showPrototype, setShowPrototype] = useState(view === "projects");
+function ProjectPreview({ slug, position, markerLayer, projectHref, onProjectOpen }: ProjectPreviewProps & { slug: string; position: Point }) {
+  const project = site.projects.find((item) => item.slug === slug);
+  if (!project) return null;
+  return (
+    <Html center position={position} portal={markerLayer}>
+      <a className={styles.projectScreen} data-project-preview={slug} href={projectHref(slug)} aria-haspopup="dialog" onClick={(event) => onProjectOpen(event, slug)}>
+        {project.title}<span aria-hidden="true">↗</span>
+      </a>
+    </Html>
+  );
+}
+
+function Forecourt({ view, ready, reducedMotion, ...previews }: ProjectPreviewProps & Pick<PortfolioSceneProps, "view" | "ready" | "reducedMotion">) {
+  const [jet, barrier, camper, serviceUnit, vending] = useGLTF(
+    ["apron", "lane-barrier", "camper", "service-unit", "vend"].map(name => `/models/forecourt/${name}.glb`),
+    "/draco/",
+  );
+  const projects = view === "projects";
+  const apron = useForecourtPosition(projects ? projectsApronPosition : forecourtOrigin, reducedMotion);
+  const mechPosition = useForecourtPosition(projects ? projectsMechPosition : parkedMechPosition, reducedMotion);
+  const vendingPosition = useForecourtPosition(projects ? projectsVendingPosition : parkedVendingPosition, reducedMotion);
+
+  return (
+    <group position-y={-0.57} dispose={null}>
+      <group {...apron}>
+        <primitive object={jet.scene} position={[17, 0, -8]} rotation-y={0.94} />
+        <primitive object={barrier.scene} position={[8.8, 0, -3.4]} rotation-y={0.45} />
+      </group>
+      <primitive object={camper.scene} position={[-3.4, 0, -10.4]} rotation-y={0.35} scale={0.83} />
+      <group {...mechPosition}>
+        <primitive object={serviceUnit.scene} rotation-y={-0.45} />
+        {ready && projects && <ProjectPreview slug="agrinexus" position={[0, 2.94, 0]} {...previews} />}
+      </group>
+      <group {...vendingPosition}>
+        <primitive object={vending.scene} rotation-y={-1.72} />
+        {ready && projects && <ProjectPreview slug="ecosnap" position={[0, 2.58, 0]} {...previews} />}
+      </group>
+    </group>
+  );
+}
+
+function Scene({ view, ready, reducedMotion, pointer, onReady, ...previews }: Omit<PortfolioSceneProps, "paused" | "onProgress">) {
+  const projects = view === "projects";
+  const showProjectPreviews = ready && projects;
+  const [showPrototype, setShowPrototype] = useState(projects);
   useEffect(() => {
     const timer = window.setTimeout(onReady, reducedMotion ? 120 : 1050);
     return () => window.clearTimeout(timer);
   }, [onReady, reducedMotion]);
   useEffect(() => {
-    if (view === "projects") {
+    if (projects) {
       const frame = window.requestAnimationFrame(() => setShowPrototype(true));
       return () => window.cancelAnimationFrame(frame);
     }
-    const timer = window.setTimeout(() => setShowPrototype(false), reducedMotion ? 0 : 1600);
+    const timer = window.setTimeout(() => setShowPrototype(false), reducedMotion ? 0 : forecourtMoveSeconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [reducedMotion, view]);
-  return <><Environment files="/assets/hdri-moonlit_golf.hdr" background={false} /><color attach="background" args={["#030708"]} /><fog attach="fog" args={["#071013", 12, 59]} /><CameraRig view={view} reducedMotion={reducedMotion} pointer={pointer} /><LightRig reducedMotion={reducedMotion} /><Model path="/models/station.glb" name="station" position={[0, -0.35, -1.5]} scale={0.82} /><Model path="/models/car.glb" name="car" position={[2.25, 0.12, 6]} rotation={[0, -0.38, 0]} scale={1.05} />{showPrototype && <ImportedAsset path="/models/extra_glbs/free_sci-fi_vehicle_007_-_public_domain_cc0.glb" targetSize={4.2} position={[-3.6, -0.32, 3.05]} rotation={[0, -Math.PI * 0.5, 0]} active={view === "projects"} reducedMotion={reducedMotion} />}<Suspense fallback={null}><Forecourt /></Suspense><Ground />{!reducedMotion && <Snow />}<EffectComposer multisampling={0}><Bloom luminanceThreshold={0.8} mipmapBlur intensity={0.9} radius={0.62} /><Vignette eskil={false} offset={0.18} darkness={0.84} /><Noise premultiply opacity={0.1} /><ChromaticAberration offset={new THREE.Vector2(0.00045, 0.00045)} radialModulation modulationOffset={0.35} /></EffectComposer><Preload all /></>;
-}
-
-function ProjectScreen({ project, index, href, onOpen }: { project: Project; index: number; href: string; onOpen: (event: MouseEvent<HTMLAnchorElement>, slug: string) => void }) {
+  }, [projects, reducedMotion]);
   return (
-    <Html position={[(-3.5 + index * 3.5) * 0.82, 2.15, -1.5 - 1.42 * 0.82]} transform distanceFactor={7}>
-      <a className={styles.projectScreen} href={href} onClick={(event) => onOpen(event, project.slug)} tabIndex={-1}>
-        <span>{project.code}</span><strong>{project.title}</strong>
-        {(project.metric.signLines ?? [project.metric.value]).map((line) => <small key={line}>{line}</small>)}
-      </a>
-    </Html>
+    <>
+      <Environment files="/assets/hdri-moonlit_golf.hdr" background={false} />
+      <color attach="background" args={["#030708"]} />
+      <fog attach="fog" args={["#071013", 12, 59]} />
+      <CameraRig view={view} reducedMotion={reducedMotion} pointer={pointer} />
+      <LightRig reducedMotion={reducedMotion} projects={projects} />
+      <Model path="/models/station.glb" name="station" position={[0, -0.35, -1.5]} scale={0.82} />
+      <Porsche view={view} reducedMotion={reducedMotion} />
+      {ready && view === "about" && (
+        <Html center position={carWorkflowPosition} portal={previews.markerLayer}>
+          <div className={styles.workflowMarker}><ModelWorkflow /></div>
+        </Html>
+      )}
+      {(projects || showPrototype) && (
+        <Suspense fallback={null}>
+          <ProjectCar active={projects} showPreview={showProjectPreviews} reducedMotion={reducedMotion} {...previews} />
+        </Suspense>
+      )}
+      <Suspense fallback={null}>
+        <Forecourt view={view} ready={ready} reducedMotion={reducedMotion} {...previews} />
+      </Suspense>
+      <Ground />
+      {!reducedMotion && <Snow />}
+      <EffectComposer multisampling={0}>
+        <Bloom luminanceThreshold={0.8} mipmapBlur intensity={0.9} radius={0.62} />
+        <Vignette eskil={false} offset={0.18} darkness={0.84} />
+        <Noise premultiply opacity={0.1} />
+        <ChromaticAberration offset={new THREE.Vector2(0.00045, 0.00045)} radialModulation modulationOffset={0.35} />
+      </EffectComposer>
+      <Preload all />
+    </>
   );
 }
 
@@ -286,29 +363,29 @@ type PortfolioSceneProps = {
   pointer: MutableRefObject<{ x: number; y: number }>;
   onReady: () => void;
   onProgress: (value: number) => void;
+  markerLayer: RefObject<HTMLElement>;
   projectHref: (slug: string) => string;
   onProjectOpen: (event: MouseEvent<HTMLAnchorElement>, slug: string) => void;
 };
 
 export default function PortfolioScene({
-  view, reducedMotion, paused, ready, pointer, onReady, onProgress, projectHref, onProjectOpen,
+  paused, onProgress, ...sceneProps
 }: PortfolioSceneProps) {
   return (
-    <Canvas
-      frameloop={paused || reducedMotion ? "demand" : "always"}
-      dpr={[1, 2]}
-      shadows
-      gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.5 }}
-      camera={{ fov: 35, near: 0.1, far: 100, position: cameraTargets.home.position }}
-      onCreated={({ gl }) => gl.domElement.setAttribute("aria-hidden", "true")}
-    >
-      <Suspense fallback={null}>
-        <ProgressReporter onProgress={onProgress} />
-        <Scene view={view} reducedMotion={reducedMotion} pointer={pointer} onReady={onReady} />
-        {ready && view === "projects" && site.projects.map((item, index) => (
-          <ProjectScreen key={item.slug} project={item} index={index} href={projectHref(item.slug)} onOpen={onProjectOpen} />
-        ))}
-      </Suspense>
-    </Canvas>
+    <>
+      <ProgressReporter onProgress={onProgress} />
+      <Canvas
+        frameloop={paused || sceneProps.reducedMotion ? "demand" : "always"}
+        dpr={[1, 2]}
+        shadows
+        gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.5 }}
+        camera={{ fov: 35, near: 0.1, far: 100, position: cameraTargets.home.position }}
+        onCreated={({ gl }) => gl.domElement.setAttribute("aria-hidden", "true")}
+      >
+        <Suspense fallback={null}>
+          <Scene {...sceneProps} />
+        </Suspense>
+      </Canvas>
+    </>
   );
 }

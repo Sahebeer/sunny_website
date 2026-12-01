@@ -1,0 +1,104 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[letterpaper,left=0.55in,right=0.55in,top=0.55in,bottom=0.55in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{0pt}
+\setlist[itemize]{
+  leftmargin=1.28em,
+  label=\textbullet,
+  itemsep=0pt,
+  topsep=1pt,
+  parsep=0pt,
+  partopsep=0pt
+}
+
+\newcommand{\resumeSection}[1]{%
+  \vspace{7pt}%
+  {\fontsize{12}{14}\selectfont\textbf{#1}}\par
+  \vspace{-2pt}%
+  \noindent\rule{\textwidth}{0.4pt}\par
+  \vspace{2pt}%
+}
+
+\newcommand{\resumeSubheading}[4]{%
+  \begin{tabular*}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.76\textwidth}@{\extracolsep{\fill}}r@{}}%
+    \textbf{#1} & #2 \\
+    \textit{#3} & \textit{#4} \\
+  \end{tabular*}%
+}
+
+\newcommand{\resumeProjectHeading}[2]{%
+  \begin{tabular*}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.78\textwidth}@{\extracolsep{\fill}}r@{}}%
+    \textbf{#1} & #2 \\
+  \end{tabular*}%
+}
+
+\newcommand{\skill}[2]{\textbf{#1} #2\par}
+
+\begin{document}
+
+\begin{center}
+  {\fontsize{17.2}{20.6}\selectfont\textbf{Sahebjot Singh Bandeshah}}\\[2pt]
+  {\fontsize{10}{12}\selectfont Mumbai, India \enspace | \enspace +91-7710050454 \enspace | \enspace sahebjot.b@gmail.com \enspace | \enspace LinkedIn \enspace | \enspace GitHub}
+\end{center}
+
+\resumeSection{Education}
+
+\begin{tabular*}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.76\textwidth}@{\extracolsep{\fill}}r@{}}
+  \textbf{K. J. Somaiya Institute of Technology} & Mumbai, Maharashtra \\
+  \textit{B.Tech, Information Technology (Honours in Cybersecurity)} \enspace / \enspace \textit{CGPA: 8.4/10} & \textit{2023 -- 2027} \\
+\end{tabular*}
+\textbf{Relevant Coursework:} Machine Learning Operations, Generative AI, Natural Language Processing, Operating Systems, Computer Networks, DBMS, Object-Oriented Programming\par
+\vspace{1pt}
+\begin{tabular*}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.76\textwidth}@{\extracolsep{\fill}}r@{}}
+  \textbf{Arya Gurukul}, \textit{Kalyan, Maharashtra} \enspace / \enspace \textit{CBSE -- Class XII: 84.4\%} & 2023 \\
+  \textbf{Arya Gurukul}, \textit{Kalyan, Maharashtra} \enspace / \enspace \textit{CBSE -- Class X: 88.8\%} & 2021 \\
+\end{tabular*}
+
+\resumeSection{Projects}
+
+\resumeProjectHeading{AgriNexus -- AI Crop Intelligence Platform (Team of 2)}{2026}
+\textit{PyTorch, FastAPI, Next.js, PostgreSQL, Docker Compose}
+\begin{itemize}
+  \item Diagnosed why an EfficientNetB0 baseline failed outside lab-style images, then rebuilt it around ConvNeXt-Base trained on PlantVillage + PlantDoc (Colab A100): 97.65\% validation accuracy and 88.62\% macro-F1 across 61 classes.
+  \item Designed a two-stage inference pipeline (MobileNetV3 leaf gate at P(leaf) $\geq$ 0.80 plus a focal-loss-weighted background class) so non-plant inputs are rejected instead of diagnosed; rejected 9/9 non-leaf test images.
+  \item Built the FastAPI backend serving both PyTorch models in-process, containerized with Docker Compose alongside a Next.js frontend and PostgreSQL.
+  \item Integrated live weather (Open-Meteo), soil (SoilGrids), and Sentinel-2 NDVI (STAC) data with a Random Forest crop recommender (22 crops) behind Mahalanobis-distance input gating, plus a Gemini-backed advisor grounded in each farmer's field data.
+\end{itemize}
+
+\resumeProjectHeading{EcoSnap -- AI Waste-Verification and Rewards Platform (Team of 2)}{2025 -- Present}
+\textit{React Native, Node.js, MongoDB, Flask, YOLOv8, Gemini}
+\begin{itemize}
+  \item Architected a multi-layer fraud pipeline (MD5 dedup, AI-generated image detection, ELA tamper check, CLIP similarity, EXIF validation) that runs before points are issued, to stop reward farming through reposts, edits, and generated photos.
+  \item Cut paid-API exposure by gating Gemini calls behind a local YOLOv8m screen (confidence $\geq$ 0.60), so irrelevant uploads are rejected at zero API cost.
+  \item Built the full stack: Expo mobile client, Express + MongoDB backend, and a Flask AI microservice, with streaks, partner redemption, and coupons that expire after 15 minutes.
+\end{itemize}
+
+\resumeSection{Achievements \& Certifications}
+
+\begin{itemize}
+  \item \textbf{ACM KJSCE Hackathon:} Placed 7th of 36 competing teams with EcoSnap, an AI waste-verification and rewards platform.
+  \item \textbf{KJSIT Campus Hackathon 2026:} Participated with Kora, a Life Cycle Assessment platform for mining and metallurgy; team was among the 45 of 84 selected in the institute's round for Smart India Hackathon 2026.
+  \item AWS Introduction to Generative AI badge; currently completing AWS re/Start.
+\end{itemize}
+
+\resumeSection{Technical Skills}
+
+\skill{Languages:}{Python, JavaScript, SQL}
+\skill{ML / Deep Learning:}{PyTorch, TensorFlow/Keras, Scikit-learn, XGBoost, transfer learning, fine-tuning, class-imbalance handling (focal loss), out-of-distribution detection, model evaluation (macro-F1, ROC-AUC, calibration)}
+\skill{CV / NLP / GenAI:}{image classification, object detection (YOLOv8), Transformers, Hugging Face, embeddings, RAG, LLM API integration (Gemini)}
+\skill{Backend \& Data:}{FastAPI, Flask, Django, Node.js/Express, REST API design, JWT authentication, PostgreSQL, MongoDB, MySQL, SQLite, Pandas, NumPy}
+\skill{Security (foundational):}{OWASP Top 10, SQL injection/XSS testing, Burp Suite, Wireshark, Nmap, Kali Linux, cryptography (AES, RSA, hashing, digital signatures), image forensics (ELA, EXIF)}
+\skill{Tools \& Infrastructure:}{Docker, Docker Compose, Git/GitHub, Jupyter/Colab, AWS (learning)}
+\skill{Frontend (working knowledge):}{React.js, Next.js, React Native}
+
+\end{document}
