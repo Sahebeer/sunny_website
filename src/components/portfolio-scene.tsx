@@ -1,8 +1,8 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Bloom, ChromaticAberration, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
-import { Environment, Html, MeshReflectorMaterial, Preload, useGLTF, useProgress } from "@react-three/drei";
+import { Bloom, EffectComposer } from "@react-three/postprocessing";
+import { Environment, Html, useGLTF, useProgress, useTexture } from "@react-three/drei";
 import gsap from "gsap";
 import * as THREE from "three";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type MutableRefObject, type RefObject } from "react";
@@ -32,14 +32,12 @@ function Model({ path, name, ...props }: {
   rotation?: [number, number, number];
   scale?: number;
 }) {
-  const { scene } = useGLTF(path);
+  const { scene } = useGLTF(path, "/draco/");
   const model = useMemo(() => {
     const next = scene.clone(true);
     next.name = name;
     next.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
-      object.castShadow = true;
-      object.receiveShadow = true;
       const materialName = object.name.toUpperCase();
       const sourceMaterials = Array.isArray(object.material) ? object.material : [object.material];
       const styledMaterials = sourceMaterials.map((material) => {
@@ -70,7 +68,7 @@ function ProjectCar({ active, showPreview, reducedMotion, ...previews }: Project
   showPreview: boolean;
   reducedMotion: boolean;
 }) {
-  const { scene } = useGLTF("/models/extra_glbs/free_sci-fi_vehicle_007_-_public_domain_cc0.glb");
+  const { scene } = useGLTF("/models/extra_glbs/free_sci-fi_vehicle_007_-_public_domain_cc0.glb", "/draco/");
   const { model, materials } = useMemo(() => {
     const model = scene.clone(true);
     const bounds = new THREE.Box3().setFromObject(model);
@@ -85,8 +83,6 @@ function ProjectCar({ active, showPreview, reducedMotion, ...previews }: Project
     const materials: THREE.Material[] = [];
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
-      object.castShadow = true;
-      object.receiveShadow = true;
       const source = Array.isArray(object.material) ? object.material : [object.material];
       const copies = source.map((material) => {
         const copy = material.clone();
@@ -123,8 +119,8 @@ function ProjectCar({ active, showPreview, reducedMotion, ...previews }: Project
   );
 }
 
-function Snow() {
-  const count = useThree((state) => state.size.width <= 768 ? 180 : 520);
+function Snow({ lowPower }: { lowPower: boolean }) {
+  const count = useThree((state) => (state.size.width <= 768 || lowPower ? 140 : 320));
   const mesh = useRef<THREE.InstancedMesh>(null);
   const flakes = useMemo(() => Array.from({ length: count }, (_, index) => ({
     x: ((index * 37) % 100) / 100 * 24 - 12,
@@ -136,9 +132,10 @@ function Snow() {
   const dummy = useMemo(() => new THREE.Object3D(), []);
   useFrame((_, delta) => {
     if (!mesh.current) return;
+    const step = Math.min(delta, 0.05);
     flakes.forEach((flake, index) => {
-      flake.y -= delta * flake.speed;
-      flake.x += Math.sin(flake.y * 0.4 + index) * delta * flake.drift;
+      flake.y -= step * flake.speed;
+      flake.x += Math.sin(flake.y * 0.4 + index) * step * flake.drift;
       if (flake.y < -1) flake.y = 12;
       if (flake.x > 13) flake.x = -13;
       dummy.position.set(flake.x, flake.y, flake.z);
@@ -148,36 +145,54 @@ function Snow() {
     });
     mesh.current.instanceMatrix.needsUpdate = true;
   });
-  return <instancedMesh ref={mesh} args={[undefined, undefined, count]} frustumCulled={false}><sphereGeometry args={[1, 5, 5]} /><meshBasicMaterial color="#d8eff4" transparent opacity={0.72} /></instancedMesh>;
+  return <instancedMesh ref={mesh} args={[undefined, undefined, count]} frustumCulled={false}><sphereGeometry args={[1, 4, 3]} /><meshBasicMaterial color="#d8eff4" transparent opacity={0.72} /></instancedMesh>;
 }
 
 function Ground() {
   const { viewport } = useThree();
-  const mobile = useThree((state) => state.size.width <= 768);
+  const sourceAsphalt = useTexture("/images/asphalt-ground.webp");
+  const asphalt = useMemo(() => {
+    const texture = sourceAsphalt.clone();
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(12, 12);
+    texture.anisotropy = 4;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    return texture;
+  }, [sourceAsphalt]);
+  useEffect(() => () => asphalt.dispose(), [asphalt]);
   return (
-    <mesh rotation-x={-Math.PI / 2} position={[0, -0.58, 0]} receiveShadow>
-      <planeGeometry args={[Math.max(40, viewport.width * 3), 40]} />
-      {mobile
-        ? <meshStandardMaterial color="#0b1618" roughness={0.82} metalness={0.38} />
-        : <MeshReflectorMaterial blur={[280, 80]} resolution={512} mixBlur={1} mixStrength={1.25} roughness={0.82} depthScale={1.4} minDepthThreshold={0.4} maxDepthThreshold={1.4} color="#0b1618" metalness={0.38} />}
+    <mesh rotation-x={-Math.PI / 2} position={[0, -0.58, 0]}>
+      <planeGeometry args={[Math.max(48, viewport.width * 3), 48]} />
+      <meshStandardMaterial map={asphalt} color="#3a4d52" roughness={0.68} metalness={0.22} envMapIntensity={0.9} />
     </mesh>
   );
 }
 
 function LightRig({ reducedMotion, projects }: { reducedMotion: boolean; projects: boolean }) {
-  const coldLeft = useRef<THREE.RectAreaLight>(null);
-  const coldRight = useRef<THREE.RectAreaLight>(null);
+  const coldLeft = useRef<THREE.PointLight>(null);
+  const coldRight = useRef<THREE.PointLight>(null);
   const warm = useRef<THREE.PointLight>(null);
   const elapsed = useRef(0);
   useFrame((_, delta) => {
     elapsed.current += delta;
     if (reducedMotion || elapsed.current > 2.4) return;
     const pulse = elapsed.current > 0.55 && elapsed.current < 0.9 ? 0.25 : 1;
-    if (coldLeft.current) coldLeft.current.intensity = 8 * pulse;
-    if (coldRight.current) coldRight.current.intensity = 7 * (elapsed.current > 1.1 ? 1 : 0.35);
-    if (warm.current) warm.current.intensity = 1.6 * (elapsed.current > 1.5 ? 1 : 0.2);
+    if (coldLeft.current) coldLeft.current.intensity = 18 * pulse;
+    if (coldRight.current) coldRight.current.intensity = 16 * (elapsed.current > 1.1 ? 1 : 0.35);
+    if (warm.current) warm.current.intensity = 5 * (elapsed.current > 1.5 ? 1 : 0.2);
   });
-  return <><ambientLight intensity={0.72} color="#b6d3d8" /><directionalLight color="#c4e8ed" intensity={projects ? 6.2 : 8} position={[-6, 9, 10]} /><rectAreaLight ref={coldLeft} color="#bcecff" intensity={24} width={9} height={1.2} position={[-3.8, 6.4, -0.2]} rotation={[-Math.PI / 2, 0, 0]} /><rectAreaLight ref={coldRight} color="#d5f5ff" intensity={22} width={9} height={1.2} position={[4.4, 6.4, -0.2]} rotation={[-Math.PI / 2, 0, 0]} /><pointLight ref={warm} color="#ff6338" intensity={5} distance={16} position={[0, 6.5, -4.3]} /><pointLight color="#b7e5ee" intensity={16} distance={24} position={[-5, 3.5, 8]} /></>;
+  return (
+    <>
+      <ambientLight intensity={0.78} color="#b6d3d8" />
+      <directionalLight color="#c4e8ed" intensity={projects ? 6.2 : 8} position={[-6, 9, 10]} />
+      <pointLight ref={coldLeft} color="#bcecff" intensity={18} distance={22} decay={2} position={[-3.8, 6.2, -0.2]} />
+      <pointLight ref={coldRight} color="#d5f5ff" intensity={16} distance={22} decay={2} position={[4.4, 6.2, -0.2]} />
+      <pointLight ref={warm} color="#ff6338" intensity={5} distance={16} position={[0, 6.5, -4.3]} />
+      <pointLight color="#b7e5ee" intensity={16} distance={24} position={[-5, 3.5, 8]} />
+    </>
+  );
 }
 
 const cameraTargets: Record<Section, { position: [number, number, number]; lookAt: [number, number, number] }> = {
@@ -304,12 +319,12 @@ function Forecourt({ view, ready, reducedMotion, ...previews }: ProjectPreviewPr
   );
 }
 
-function Scene({ view, ready, reducedMotion, pointer, onReady, ...previews }: Omit<PortfolioSceneProps, "paused" | "onProgress">) {
+function Scene({ view, ready, reducedMotion, lowPower, pointer, onReady, ...previews }: Omit<PortfolioSceneProps, "paused" | "onProgress"> & { lowPower: boolean }) {
   const projects = view === "projects";
   const showProjectPreviews = ready && projects;
   const [showPrototype, setShowPrototype] = useState(projects);
   useEffect(() => {
-    const timer = window.setTimeout(onReady, reducedMotion ? 120 : 1050);
+    const timer = window.setTimeout(onReady, reducedMotion ? 120 : 650);
     return () => window.clearTimeout(timer);
   }, [onReady, reducedMotion]);
   useEffect(() => {
@@ -342,17 +357,28 @@ function Scene({ view, ready, reducedMotion, pointer, onReady, ...previews }: Om
       <Suspense fallback={null}>
         <Forecourt view={view} ready={ready} reducedMotion={reducedMotion} {...previews} />
       </Suspense>
-      <Ground />
-      {!reducedMotion && <Snow />}
-      <EffectComposer multisampling={0}>
-        <Bloom luminanceThreshold={0.8} mipmapBlur intensity={0.9} radius={0.62} />
-        <Vignette eskil={false} offset={0.18} darkness={0.84} />
-        <Noise premultiply opacity={0.1} />
-        <ChromaticAberration offset={new THREE.Vector2(0.00045, 0.00045)} radialModulation modulationOffset={0.35} />
-      </EffectComposer>
-      <Preload all />
+      <Suspense fallback={null}>
+        <Ground />
+      </Suspense>
+      {!reducedMotion && <Snow lowPower={lowPower} />}
+      {!lowPower && (
+        <EffectComposer multisampling={0}>
+          <Bloom luminanceThreshold={0.82} mipmapBlur intensity={0.85} radius={0.58} />
+        </EffectComposer>
+      )}
     </>
   );
+}
+
+function detectLowPowerGpu(gl: THREE.WebGLRenderer) {
+  try {
+    const ctx = gl.getContext();
+    const ext = ctx.getExtension("WEBGL_debug_renderer_info");
+    const renderer = ext ? String(ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) ?? "") : "";
+    return /swiftshader|llvmpipe|software|mesa|intel.*uhd|intel.*hd graphics/i.test(renderer);
+  } catch {
+    return false;
+  }
 }
 
 type PortfolioSceneProps = {
@@ -371,19 +397,22 @@ type PortfolioSceneProps = {
 export default function PortfolioScene({
   paused, onProgress, ...sceneProps
 }: PortfolioSceneProps) {
+  const [lowPower, setLowPower] = useState(false);
   return (
     <>
       <ProgressReporter onProgress={onProgress} />
       <Canvas
         frameloop={paused || sceneProps.reducedMotion ? "demand" : "always"}
-        dpr={[1, 2]}
-        shadows
+        dpr={lowPower ? [1, 1] : [1, 1.5]}
         gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.5 }}
         camera={{ fov: 35, near: 0.1, far: 100, position: cameraTargets.home.position }}
-        onCreated={({ gl }) => gl.domElement.setAttribute("aria-hidden", "true")}
+        onCreated={({ gl }) => {
+          gl.domElement.setAttribute("aria-hidden", "true");
+          if (detectLowPowerGpu(gl)) setLowPower(true);
+        }}
       >
         <Suspense fallback={null}>
-          <Scene {...sceneProps} />
+          <Scene {...sceneProps} lowPower={lowPower} />
         </Suspense>
       </Canvas>
     </>

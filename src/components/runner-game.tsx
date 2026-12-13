@@ -27,7 +27,7 @@ function RunnerCamera() {
 }
 
 function CarModel({ targetLane, groupRef, reducedMotion }: { targetLane: MutableRefObject<number>; groupRef: MutableRefObject<THREE.Group | null>; reducedMotion: boolean }) {
-  const { scene } = useGLTF(site.miniGame.modelPath, true);
+  const { scene } = useGLTF(site.miniGame.modelPath, "/draco/");
   const car = useMemo(() => {
     const clone = scene.clone(true);
     const sourceBounds = new THREE.Box3().setFromObject(clone);
@@ -107,7 +107,8 @@ function LaneRunScene({ round, gameOver, targetLane, reducedMotion, onScore, onS
       if (gantryRef.current.position.z > 9) gantryRef.current.position.z = -62;
     }
 
-    const carBounds = carRef.current ? new THREE.Box3().setFromObject(carRef.current).expandByScalar(-0.08) : null;
+    const carX = carRef.current ? carRef.current.position.x : 0;
+    const carZ = carRef.current ? carRef.current.position.z : 3.8;
     obstacles.forEach((obstacle, index) => {
       const mesh = obstacleRefs.current[index];
       if (!mesh) return;
@@ -128,7 +129,7 @@ function LaneRunScene({ round, gameOver, targetLane, reducedMotion, onScore, onS
           onNearMiss();
         }
       }
-      if (carBounds && carBounds.intersectsBox(new THREE.Box3().setFromObject(mesh).expandByScalar(-0.1))) {
+      if (Math.abs(lanes[obstacle.lane] - carX) < 1.05 && Math.abs(obstacle.z - carZ) < 1.65) {
         onGameOver();
       }
     });

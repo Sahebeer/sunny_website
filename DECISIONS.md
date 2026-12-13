@@ -44,3 +44,10 @@
 - The rear apron and barrier ease right on Projects to clear the foreground display area.
 - The compact and reduced-motion layouts use stills and project thumbnails captured from the rendered scene.
 - About is titled Readme.md. Its workflow plate sits above the center of the car body and moves inline in the compact and reduced-motion layouts.
+
+### Performance and asset optimization
+
+- Hero GLBs were optimized via `scripts/blender/optimize_hero_glbs.py` (originals preserved locally in `extra_glbs/originals/`): `car.glb` reduced from 20.85 MB (118 meshes, 369k tris, 233 PNGs) to 2.3 MB (1 mesh, 48k tris, 107 deduplicated WebP textures); `station.glb` reduced from 9.44 MB (178 meshes, 314 PNGs) to 1.3 MB (4 style-bucketed meshes, 194 deduplicated WebP textures); `free_sci-fi_vehicle_007` Draco-compressed from 399 KB to 84 KB.
+- Resized `public/assets/hdri-moonlit_golf.hdr` from 6.7 MB to 414 KB (512×256) for fast PMREM lighting without main-thread stalls, and moved ~42 MB of unused Blender-only `.jpg` maps out of `public/assets/` into `extra_glbs/source-textures/`.
+- Replaced the real-time planar `MeshReflectorMaterial` ground (which doubled full-scene rendering every frame) with a tileable CC0 Poly Haven asphalt texture (`public/images/asphalt-ground.webp`, 95 KB) on a standard PBR ground plane, per owner direction.
+- Removed blocking `<Preload all />`, unused canvas/mesh shadow flags, `RectAreaLight` LTC passes, and 3 redundant WebGL postprocessing passes (moving the vignette to CSS `.canvas::after`), routed all `useGLTF` calls through the local `/draco/` decoder, capped `dpr` at `[1, 1.5]` (and `[1, 1]` with Bloom disabled on software/integrated Intel HD/UHD GPUs), and replaced `RunnerGame`'s per-frame `Box3().setFromObject()` over the car mesh with constant-time position-based collision bounds.
