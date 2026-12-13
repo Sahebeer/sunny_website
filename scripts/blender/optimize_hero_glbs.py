@@ -83,6 +83,11 @@ def optimize_car():
     deduplicate_and_resize_images(max_size=512)
 
     mesh_objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    # Strip stray station Pump_Island slab accidentally exported inside car.glb
+    for o in list(mesh_objs):
+        if "PUMP_ISLAND" in o.name.upper():
+            bpy.data.objects.remove(o, do_unlink=True)
+            mesh_objs.remove(o)
     total_polys = sum(len(o.data.polygons) for o in mesh_objs)
     target_polys = 48000
     print(f"[car] Before: {len(mesh_objs)} meshes, {total_polys} polys, {len(bpy.data.images)} unique images")
